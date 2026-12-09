@@ -1,0 +1,1 @@
+규칙의 정본은 저장소 [docs/](https://github.com/recall-dev-team/recall-learning/tree/main/docs)입니다. 이 Wiki는 공개이므로 회의 내용·개인 연락처·비밀값을 올리지 않습니다.
