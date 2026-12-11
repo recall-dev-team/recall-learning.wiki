@@ -1,6 +1,6 @@
 # 팀원 온보딩 및 GitHub 협업 가이드
 
-> 기준일 2026-12-11 · 기준 커밋 `main` 65b3ffc
+> 기준일 2026-12-11 · 기준 커밋 `main` 6fe69db
 > 처음이라면 [Quick Start](Quick-Start)부터 따라 하고, 막히거나 이유가 궁금할 때 이 문서를 찾아보세요.
 
 이 문서는 **설명서**입니다. 규칙의 정본은 저장소 문서이고, 이 문서는 규칙을 다시 적지 않고 링크합니다. 규칙이 서로 다르면 저장소 문서를 따릅니다. 자주 바뀌는 내용(진행 상황, 미결정 목록, 테스트 구성)은 여기에 적지 않고 저장소 문서와 Projects로 링크합니다.
@@ -346,9 +346,11 @@ docker compose down -v          # 데이터까지 삭제 (DB를 새로 만들 �
 
 ### 4-7. 다른 작업이 끝나야 하는 부분 🔜
 
+로컬에서 API를 부를 때 필요한 토큰은 개발용 로그인 `POST /dev/login`으로 받습니다(`local` 프로필 전용). 사용자 id 확인과 요청 방법: [DEVELOPMENT_SETUP.md §6.3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#63-애플리케이션)
+
 | 부분 | 필요한 작업 |
 | --- | --- |
-| 로그인·토큰 받기 | A의 로그인 API. 정해진 로그인 흐름은 [API_SPEC.md §2](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#2-회원-oauth-로그인) |
+| 소셜 로그인 | A의 OAuth 로그인 구현. 정해진 로그인 흐름은 [API_SPEC.md §2](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#2-회원-oauth-로그인) |
 | 프론트엔드 | `frontend/` 생성. 정해진 연결 방식은 [API_SPEC.md §0.3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#03-프론트엔드-연결) |
 
 지금 어디까지 됐는지는 [Project](https://github.com/orgs/recall-dev-team/projects/1)의 Issues View에서 확인합니다.
@@ -596,7 +598,7 @@ PR은 "이 변경을 `main`에 넣어도 되는가"를 **다른 사람이 확인
 
 ### 8-7. 리뷰하는 법
 
-1. **Files changed** 탭에서 줄 번호 옆 **+**를 눌러 줄별 댓글을 씁니다. 여러 줄은 줄 번호를 끌어 선택합니다.
+1. **Files changed** 탭에서 줄 번호 옆 `+` 버튼을 눌러 줄별 댓글을 씁니다. 여러 줄은 줄 번호를 끌어 선택합니다.
 2. 고칠 코드를 직접 제안하려면 댓글 입력창의 **±(Add a suggestion)** 버튼을 누르면 아래 블록이 생깁니다. 작성자는 **Commit suggestion**으로 바로 반영할 수 있습니다.
    ````
    ```suggestion
