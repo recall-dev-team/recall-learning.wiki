@@ -3,7 +3,7 @@
 > 기준일 2026-12-11 · 기준 커밋 `main` 6fe69db
 > 처음이라면 [Quick Start](Quick-Start)부터 따라 하고, 막히거나 이유가 궁금할 때 이 문서를 찾아보세요.
 
-이 문서는 **설명서**입니다. 규칙의 정본은 저장소 문서이고, 이 문서는 규칙을 다시 적지 않고 링크합니다. 규칙이 서로 다르면 저장소 문서를 따릅니다. 자주 바뀌는 내용(진행 상황, 미결정 목록, 테스트 구성)은 여기에 적지 않고 저장소 문서와 Projects로 링크합니다.
+이 문서는 **설명서**입니다. 규칙의 정본은 저장소 문서이고, 이 문서는 규칙을 다시 적지 않고 링크합니다. 규칙이 서로 다르면 저장소 문서를 따릅니다. 자주 바뀌는 내용(실행 방법, 브랜치·병합 규칙, CI, 진행 상황, 미결정 목록)은 여기에 적지 않고 저장소 문서와 Projects로 링크합니다.
 
 | 정본 문서 | 내용 |
 | --- | --- |
@@ -257,103 +257,30 @@ Docker는 로컬 MySQL과 **테스트(Testcontainers)** 둘 다에 필요합니�
 
 ## 04. 로컬 애플리케이션 실행 방법
 
-정본: [DEVELOPMENT_SETUP.md §5~§6](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#6-실행-방법). 아래 명령은 **Windows 11 + Git Bash + Docker Desktop**에서 실제로 실행해 확인했습니다(2026-12-10). macOS·Linux는 같은 명령이지만 아직 실행해 보지 않았습니다 ❓.
+명령과 환경 변수는 저장소 문서에서 관리합니다. 아래 순서대로 링크를 따라가세요. 명령은 저장소 루트의 Git Bash 기준입니다.
 
-| 버전 | 값 |
-| --- | --- |
-| Java | 21 (Gradle toolchain) |
-| Spring Boot | 4.1.2 |
-| Gradle | 9.9.3 (Wrapper) |
-| MySQL | 8.4 (Docker 이미지 `mysql:8.4`) |
+| 순서 | 할 일 | 보는 곳 |
+| --- | --- | --- |
+| 1 | `.env` 만들기 (최초 한 번) | [§6.1 처음 한 번](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#61-처음-한-번), 변수 설명은 [§5](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#5-환경-변수) |
+| 2 | 로컬 MySQL 실행·종료·초기화 | [§6.2 로컬 MySQL](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#62-로컬-mysql) |
+| 3 | 애플리케이션 실행, 개발용 로그인으로 토큰 받기 | [§6.3 애플리케이션](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#63-애플리케이션) |
+| 4 | 빌드와 테스트 | [§6.4 빌드와 테스트](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#64-빌드와-테스트) |
+| 5 | 테이블 추가·변경 | [§6.5 Flyway 마이그레이션](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#65-flyway-마이그레이션) |
 
-### 4-1. 환경 변수 (최초 한 번)
+### 4-1. 막히기 쉬운 곳
 
-```bash
-cp .env.example .env            # PowerShell: Copy-Item .env.example .env
-```
+- `.env`의 `JWT_SECRET`이 비어 있거나 짧으면 **애플리케이션이 뜨지 않습니다.** 예전에 만든 `.env`라면 이 값이 있는지 확인하세요.
+- 토큰 없이 API를 부르면 `401`이 정상입니다.
+- 테스트는 **Docker만 켜져 있으면** 됩니다. 2번의 로컬 MySQL은 필요 없습니다.
 
-`.env`를 열어 값이 빈 항목 중 아래 네 개를 채웁니다. 값은 각자 정하며 공유·커밋하지 않습니다(`.env`는 Git이 무시).
-
-| 변수 | 채울 값 |
-| --- | --- |
-| `DB_USERNAME` | 로컬 DB 사용자 이름 (`root` 제외, 예: `recall`) |
-| `DB_PASSWORD` | 로컬 DB 비밀번호 |
-| `MYSQL_ROOT_PASSWORD` | 로컬 MySQL root 비밀번호 |
-| `JWT_SECRET` | JWT 서명 키. **32바이트 이상**의 임의 문자열. Git Bash에서 `openssl rand -base64 48`을 실행해 나온 값을 넣음 |
-
-- `JWT_SECRET`이 없거나 짧으면 **애플리케이션이 뜨지 않습니다.** 예전에 만든 `.env`를 쓰고 있다면 이 값을 추가하세요.
-- `GOOGLE_*`, `NAVER_*`, `KAKAO_*`는 소셜 로그인이 구현될 때까지 비워 둡니다 🔜. 변수별 설명과 지금 읽는 곳: [DEVELOPMENT_SETUP.md §5](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#5-환경-변수)
-
-### 4-2. MySQL 실행과 확인
-
-```bash
-docker compose up -d --wait     # healthy가 될 때까지 기다림
-docker compose ps               # STATUS에 (healthy)
-```
-
-기대 결과: `recall-learning-mysql-1 ... Up ... (healthy)`
-
-### 4-3. Spring Boot 실행
-
-```bash
-./gradlew bootRun               # Windows PowerShell: .\gradlew bootRun
-```
-
-정상이면 로그에 다음이 나옵니다.
-
-```
-The following 1 profile is active: "local"
-Successfully validated ... migration(s)
-Tomcat started on port 8080
-```
-
-**기대 응답**: 로그인이 필요한 주소를 토큰 없이 부르면 `401`과 `{ code, message, details }` 형식의 오류 응답이 옵니다. 정상입니다.
-
-```bash
-curl -i http://localhost:8080/   # HTTP/1.1 401
-```
-
-- 테이블은 앱이 시작할 때 Flyway가 `src/main/resources/db/migration/`의 파일로 만듭니다. 마이그레이션을 추가할 때의 파일 이름 규칙: [DEVELOPMENT_SETUP.md §6.5](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#65-flyway-마이그레이션)
-- **IntelliJ에서 실행**: `RecallLearningApplication` 실행 구성 → **Modify options → Active profiles**에 `local`, **Working directory**는 저장소 루트(그래야 `.env`를 읽음). ❓ IntelliJ 실행은 아직 직접 확인하지 않음.
-- MySQL 없이 띄우기: `./gradlew bootTestRun` (Testcontainers의 임시 MySQL, 종료하면 데이터 사라짐) ❓ 아직 실행해 보지 않음.
-
-### 4-4. 빌드와 테스트
-
-```bash
-./gradlew build                 # 컴파일 + 테스트 + jar
-./gradlew test                  # 테스트만
-```
-
-- 테스트는 Testcontainers가 `mysql:8.4` 컨테이너를 직접 띄웁니다. **Docker만 켜져 있으면** 되고 4-2의 MySQL은 필요 없습니다. 첫 실행은 이미지를 받느라 1분 정도 걸립니다.
-- 성공하면 마지막에 `BUILD SUCCESSFUL`이 나옵니다. 테스트 파일 목록: [DEVELOPMENT_SETUP.md §4](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#4-저장소-구조-초기-설정안)
-- 실패 보고서: `build/reports/tests/test/index.html`
-
-### 4-5. 종료와 정리
-
-```bash
-# bootRun 터미널에서 Ctrl+C
-docker compose down             # MySQL 중지 (데이터 유지)
-docker compose down -v          # 데이터까지 삭제 (DB를 새로 만들 때)
-```
-
-### 4-6. 포트 충돌
+### 4-2. 포트 충돌
 
 | 증상 | 해결 |
 | --- | --- |
-| `Port 8080 was already in use` | 다른 프로그램이 8080 사용 중. `./gradlew bootRun --args='--server.port=18080'` |
-| MySQL `3306` 충돌 | 로컬에 설치된 MySQL이 사용 중. `.env`에서 `DB_PORT=3307`, `DB_URL=jdbc:mysql://localhost:3307/recall`로 바꾸고 `docker compose up -d --wait` |
+| `Port 8080 was already in use` | 다른 프로그램이 8080 사용 중. 포트를 바꿔 실행하는 방법은 [§6.3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#63-애플리케이션) |
+| MySQL `3306` 충돌 | 로컬에 설치된 MySQL이 사용 중. `.env`에서 `DB_PORT=3307`, `DB_URL=jdbc:mysql://localhost:3307/recall`로 바꾸고 MySQL을 다시 실행 |
 | 누가 쓰는지 확인 | Windows: `netstat -ano \| findstr :8080` → PID로 작업 관리자 확인 / macOS: `lsof -i :8080` |
 
-### 4-7. 다른 작업이 끝나야 하는 부분 🔜
-
-로컬에서 API를 부를 때 필요한 토큰은 개발용 로그인 `POST /dev/login`으로 받습니다(`local` 프로필 전용). 사용자 id 확인과 요청 방법: [DEVELOPMENT_SETUP.md §6.3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#63-애플리케이션)
-
-| 부분 | 필요한 작업 |
-| --- | --- |
-| 소셜 로그인 | A의 OAuth 로그인 구현. 정해진 로그인 흐름은 [API_SPEC.md §2](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#2-회원-oauth-로그인) |
-| 프론트엔드 | `frontend/` 생성. 정해진 연결 방식은 [API_SPEC.md §0.3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#03-프론트엔드-연결) |
-
-지금 어디까지 됐는지는 [Project](https://github.com/orgs/recall-dev-team/projects/1)의 Issues View에서 확인합니다.
 ---
 
 ## 05. GitHub Projects 상세 사용법
@@ -496,56 +423,18 @@ AI가 하는 일: 중복 Issue 검색 → 템플릿 형식으로 작성 → Type
 
 ## 07. Branch, Commit, Push
 
-정본: [CONVENTIONS.md §2](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#2-브랜치와-커밋)
+브랜치·커밋·PR 제목 형식과 명령 예시는 [CONVENTIONS.md §2](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#2-브랜치와-커밋)에 있습니다. `main`에 직접 Push하지 않고, 강제 Push와 이력 재작성도 하지 않습니다([§4](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#4-병합-정책과-강제-수준)).
 
-| 대상 | 형식 | 예시 |
-| --- | --- | --- |
-| 브랜치 | `<type>/<이슈번호>-<짧은-설명>` (영어 소문자와 `-`) | `feat/42-submit-attempt` |
-| 커밋 | `<type>: <요약> (#<이슈번호>)` | `feat: 답안 제출 API 추가 (#42)` |
-| PR 제목 | 커밋과 같음 | `feat: 답안 제출 API 추가 (#42)` |
+- 새 작업은 최신 `main`에서 브랜치를 만들어 시작합니다.
+- 공통 코드·API 계약·DB 스키마를 바꾸는 PR은 병합 전에 최신 `main`을 반영합니다. 대상과 방법: [병합 전후 확인](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합-전후-확인)
+- 형식을 외우지 않아도 됩니다. "이슈 #42 작업 브랜치 만들고 착수해줘", "main 최신 반영해줘"처럼 AI에게 요청하고 결과(브랜치 이름, 커밋 메시지)를 확인하세요.
 
-type: `feat` 기능 · `fix` 버그 · `refactor` 구조 개선 · `test` 테스트 · `docs` 문서 · `chore` 빌드·설정·CI
+### 7-1. 충돌(Merge Conflict)이 났을 때
 
-**Issue 번호를 붙이는 이유**: 커밋·PR에서 번호를 누르면 Issue로 이동하고, Squash merge 후 `main`의 커밋 제목에도 `(#42)`가 남아 변경 이유를 찾을 수 있습니다.
-
-### 7-1. 작업 시작
-
-```bash
-git switch main
-git pull                        # 최신 main
-git switch -c feat/42-submit-attempt
-```
-
-Issue의 완료 조건을 이 PR 하나로 **모두** 끝낼 때는 Issue 화면의 **Development → Create a branch**로 만들어도 됩니다(PR이 Issue에 자동 연결). 일부만 할 때는 위처럼 `git switch -c`로 만듭니다.
-
-### 7-2. 커밋과 Push
-
-```bash
-git add <파일>
-git commit -m "feat: 답안 제출 API 추가 (#42)"
-git push -u origin feat/42-submit-attempt
-```
-
-- `main`에는 Push할 수 없습니다 (Ruleset: PR 필수, 강제 Push·삭제 금지).
-- 강제 Push(`--force`)와 이력 재작성(rebase 후 강제 Push)은 하지 않습니다.
-
-### 7-3. 다른 팀원의 변경 반영과 충돌
-
-```bash
-git fetch origin
-git merge origin/main           # rebase 대신 merge
-```
-
-또는 PR 화면 아래의 **Update branch** 버튼(저장소에서 허용됨).
-
-- **반드시 반영해야 할 때**: 공통 코드(`global/`, `build.gradle.kts`, `application*.yml`), 도메인 간 계약, API 명세의 요청·응답·오류 코드, DB 마이그레이션을 바꾸는 PR은 병합 전에 최신 `main`을 반영하고 CI를 다시 통과시킵니다 ([CONVENTIONS.md §4 병합 전후 확인](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합-전후-확인)).
-- **충돌(Merge Conflict)이 나면**: 충돌 파일의 `<<<<<<<`~`>>>>>>>` 구간에서 남길 내용을 고르고, 테스트를 돌린 뒤 `git add` → `git commit`. 다른 역할의 코드가 충돌하면 임의로 고르지 말고 그 담당자에게 묻습니다. AI에게 "충돌 원인과 양쪽 변경 의도를 설명해줘"라고 먼저 요청하면 판단이 쉬워집니다.
-
-### 7-4. AI 공동 작성자 표시
-
-커밋 메시지에 `Co-authored-by: Claude ...`, 홍보 문구, AI 세션 링크를 넣지 않습니다. Claude Code는 저장소 설정(`.claude/settings.json`의 `attribution`)이 자동으로 막습니다 ✅. 다른 도구는 직접 확인하세요.
-
-> 명령을 외우지 않아도 됩니다. "이슈 #42 작업 브랜치 만들고 착수해줘", "main 최신 반영해줘"처럼 AI에게 요청하면 위 규칙대로 실행합니다. 다만 결과(브랜치 이름, 커밋 메시지)는 확인하세요.
+1. `git fetch origin` → `git merge origin/main`
+2. 충돌 파일의 `<<<<<<<`~`>>>>>>>` 구간에서 남길 내용을 고릅니다. AI에게 "충돌 원인과 양쪽 변경 의도를 설명해줘"라고 먼저 요청하면 판단이 쉬워집니다.
+3. 다른 역할의 코드가 충돌하면 임의로 고르지 말고 그 담당자에게 묻습니다.
+4. 테스트를 돌린 뒤 `git add` → `git commit` → Push.
 
 ---
 
@@ -636,59 +525,27 @@ PR 전체에 대한 의견은 **Conversation** 탭 맨 아래 댓글 창에 씁�
 
 ## 09. GitHub 자동화 및 CI
 
-### 9-1. 자동화 전체 표
+단계별로 무엇이 자동인지는 [02의 표](#단계별로-누가-무엇을-하나요)에 있습니다. 규칙과 설정은 저장소 문서에서 관리합니다.
 
-"누가 실행하나"를 구분하세요. **AI 지침**은 누군가 AI에게 작업을 요청했을 때만 실행되며, 상시 자동화가 아닙니다.
-
-| 자동화 | 실행 주체 | 발생 조건 | 결과 | 예외·주의 | 상태 |
-| --- | --- | --- | --- | --- | --- |
-| Project 자동 추가 | Projects 워크플로 (Auto-add to project) | 저장소에 Issue·PR 생성 | Project에 카드 추가 | 필터 조건 상세 ❓ | ✅ |
-| 초기 Status | Projects 워크플로 (Item added to project) | 카드 추가 | Status=Backlog | | ✅ |
-| Issue Type | Issue 템플릿 | 웹에서 템플릿으로 생성 | Type 지정 | CLI 생성은 지정 안 됨 → AI가 지정 | ⚙️ |
-| Priority | AI 지침 | AI가 Issue를 만들 때 | P0/P1/P2 지정 후 조회 확인 | 사람이 정한 값 우선 | ✅ |
-| 영역 라벨 | GitHub Actions (`PR automation` / 영역 라벨 자동 부착) | PR opened·synchronize·reopened | 경로별 라벨, 해당 없으면 제거 | Fork·Bot PR 제외 | ✅ |
-| PR 담당자 | GitHub Actions (작성자를 담당자로 지정) | 담당자 없는 PR | 작성자를 담당자로 | 담당자가 있으면 건너뜀 | ✅ |
-| PR 리뷰어 | — | — | — | 직접 지정 | ❌ |
-| Draft PR | (위 Actions·CI가 같은 조건으로 실행) | Draft로 열기 | 라벨·담당자·CI 실행 | | ⚙️ |
-| Issue–PR 연결 | GitHub | `Closes #n`, Development 연결 | Linked pull requests 표시 | `Refs`는 종료 연결이 아니고 Issue 상태도 바꾸지 않음 | ✅ |
-| Issue → In review | Projects 워크플로 (Pull request linked to issue) | PR이 Issue에 연결 | Issue Status=In review | PR 카드는 Backlog 그대로 → 🤖/🙋가 In review로 | ✅ |
-| Issue 자동 종료 | GitHub (closing keyword) | `Closes`가 있는 PR 병합 | Issue closed | | ✅ |
-| Done 전환 | Projects 워크플로 (Item closed, Pull request merged) | Issue 종료, PR 병합 | Status=Done | | ✅ |
-| Issue 재개 | Projects 워크플로 (Item reopened) | 닫힌 Issue 다시 열기 | Status=Ready | 직후 수동 변경이 덮어써질 수 있음 | ✅ |
-| Done이면 Issue 닫기 | Projects 워크플로 (Auto-close issue) | Status를 Done으로 바꿀 때 | Issue 닫힘 | | ⚙️ |
-| 하위 Issue 자동 추가 | Projects 워크플로 (Auto-add sub-issues) | 하위 Issue 생성 | Project에 추가 | | ⚙️ |
-| 브랜치 자동 삭제 | 저장소 설정 | PR 병합 | 원격 작업 브랜치 삭제 | | ✅ |
-| 병합 조건 강제 | Ruleset "Protect main" | `main` 대상 | 아래 9-3 | 관리자 우회 가능 | ✅ |
-| AI 공동 작성자 표시 끄기 | `.claude/settings.json` | Claude Code 커밋·PR | 표시 없음 | 다른 AI 도구는 해당 없음 | ✅ |
-
-### 9-2. Backend CI
-
-| 항목 | 내용 |
+| 내용 | 보는 곳 |
 | --- | --- |
-| 왜 필요한가 | 내 PC에서만 되는 코드를 막고, 리뷰어가 "테스트가 통과했다"를 기록으로 확인 |
-| 파일 | [`.github/workflows/backend-ci.yml`](https://github.com/recall-dev-team/recall-learning/blob/main/.github/workflows/backend-ci.yml) |
-| 실행 조건 | 모든 PR(열기·새 Push), `main` Push(병합 후) ✅ |
-| 체크 이름 | `빌드와 테스트` (워크플로 이름 `Backend CI`) |
-| 하는 일 | JDK 21 설치 → Gradle 캐시 → Wrapper jar 체크섬 검증 → `./gradlew build`(테스트 포함) |
-| 테스트 DB | GitHub 러너의 Docker로 Testcontainers `mysql:8.4`. 비밀값 없음 |
-| 실행 시간 | 보통 1분 안팎 |
-| 같은 PR에 새 Push | 이전 실행 취소, 새로 실행. `main`도 같아서 연달아 병합하면 앞의 실행이 취소(cancelled)로 보일 수 있음 |
+| 병합 조건과 강제되는 규칙 (Ruleset) | [CONVENTIONS.md §4](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#4-병합-정책과-강제-수준) |
+| 라벨 자동 부착 | [CONVENTIONS.md §5](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#5-issue-type과-라벨) |
+| Projects 자동 등록·상태 이동 | [CONVENTIONS.md §6](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#6-github-projects) |
+| CI가 하는 일과 실행 조건 | [DEVELOPMENT_SETUP.md §7](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#7-ci) |
+| `main` CI가 실패했을 때 | [병합 전후 확인](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합-전후-확인) |
 
-**결과 확인**: PR Conversation 탭 아래 체크 목록 → `빌드와 테스트` 옆 **Details**. 실패하면 실패한 단계(빨간 ✕)를 펼쳐 로그를 보고, 테스트 실패면 실행 화면 아래 **Artifacts**의 `test-reports`를 받아 `index.html`을 엽니다.
+### 9-1. 자동이 아니라서 직접 해야 하는 것
 
-**`main`의 CI가 실패하면**: 다른 PR 병합보다 수정이 먼저입니다. 원인 PR 작성자가 수정 PR 또는 되돌리기(revert) PR을 올리고, `main`이 다시 통과할 때까지 다른 PR은 병합하지 않습니다.
+- PR **리뷰어 지정** (8-5)
+- PR 카드를 **In review**로 옮기기. 연결된 Issue만 자동으로 옮겨집니다.
+- `Refs`만 쓴 PR의 Issue를 In review로 옮기기 (8-4)
+- CLI로 만든 Issue의 **Issue Type** 지정 (AI로 만들면 AI가 지정)
+- Fork·Bot PR의 라벨과 담당자 지정
 
-### 9-3. 병합 규칙 (Ruleset "Protect main", 실제 적용 확인)
+### 9-2. CI 결과 보는 법
 
-Ruleset이 Active일 뿐 아니라 **`main`에 실제로 적용되는지** 조회해 확인했습니다(대상 `~DEFAULT_BRANCH`, 적용 규칙 5개).
-
-| 규칙 | 설정 |
-| --- | --- |
-| PR 필수, 승인 1명 | 작성자 본인 승인 불인정, 새 Push 시 기존 승인 무효화, 대화 모두 해결 |
-| 필수 상태 검사 | `빌드와 테스트` (GitHub Actions). 최신 브랜치 강제는 끔 |
-| 병합 방식 | Squash만, 선형 이력 |
-| 금지 | `main` 강제 Push, 삭제 |
-| 우회 | Organization 관리자 (PR 화면에서만) |
+PR Conversation 탭 아래 체크 목록 → `빌드와 테스트` 옆 **Details**. 실패하면 실패한 단계(빨간 ✕)를 펼쳐 로그를 봅니다. 테스트 실패면 실행 화면 아래 **Artifacts**의 `test-reports`를 받아 `index.html`을 엽니다.
 
 ---
 
@@ -816,12 +673,12 @@ B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob
 | 리뷰어가 없음 | 자동 지정 없음 | Reviewers에서 직접 지정 |
 | CI 실패 | 컴파일·테스트 실패, Docker 이미지 받기 실패 | Details 로그 → 로컬에서 `./gradlew build` 재현 → 수정 Push |
 | 병합 버튼 비활성 | 승인 없음, CI 실패·진행 중, 대화 미해결, 충돌 | Conversation 아래 체크 목록에서 빨간 항목 확인 |
-| Merge Conflict | 같은 파일을 다른 PR이 먼저 바꿈 | `git merge origin/main` 후 해결 (7-3), 다른 역할 코드는 담당자와 협의 |
+| Merge Conflict | 같은 파일을 다른 PR이 먼저 바꿈 | `git merge origin/main` 후 해결 (7-1), 다른 역할 코드는 담당자와 협의 |
 | `docker compose up` 실패 | Docker Desktop 꺼짐, `.env` 값 누락 | Docker 실행, `.env`의 `DB_USERNAME`·`DB_PASSWORD`·`MYSQL_ROOT_PASSWORD` 확인 |
 | 테스트가 Docker 오류로 실패 | Testcontainers가 Docker를 못 찾음 | Docker Desktop 실행 후 재시도 |
 | 앱이 시작하다 꺼지고 로그에 `JWT_SECRET`, `jwt.secret`, `WeakKeyException`이 보임 | `.env`의 `JWT_SECRET`이 없거나 32바이트보다 짧음 | `openssl rand -base64 48` 값을 `.env`에 넣고 다시 실행 (4-1) |
 | 앱 시작 시 `DB_URL` 등 placeholder를 못 찾음 | `.env` 없음, 프로필이 local 아님, 작업 디렉터리 다름 | `.env` 확인, IntelliJ Active profiles=`local`, Working directory=저장소 루트 |
-| `Port 8080 was already in use` | 다른 프로그램 | 4-6 |
+| `Port 8080 was already in use` | 다른 프로그램 | 4-2 |
 | 다른 역할의 코드를 고쳐야 할 것 같음 | | 고치지 말고 그 담당자의 Issue에 댓글, 또는 새 Issue 제안 |
 | 비밀값·개인정보를 커밋함 | | **즉시 팀에 알리고 그 값을 폐기(교체)**. 커밋 삭제만으로는 부족 (공개 저장소) |
 

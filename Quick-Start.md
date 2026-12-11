@@ -32,18 +32,12 @@ git config user.email "숫자+아이디@users.noreply.github.com"   # GitHub Set
 
 필요: JDK 21, Docker Desktop(켜 둔 상태), IntelliJ(선택)
 
-```bash
-cp .env.example .env           # DB_USERNAME, DB_PASSWORD, MYSQL_ROOT_PASSWORD, JWT_SECRET을 채움
-openssl rand -base64 48        # 나온 값을 .env의 JWT_SECRET에 넣음 (32바이트 이상)
-docker compose up -d --wait    # MySQL 8.4 → (healthy)
-./gradlew bootRun              # "Tomcat started on port 8080"
-curl -i http://localhost:8080/ # 401이면 정상 (로그인 토큰이 없어서)
-./gradlew build                # BUILD SUCCESSFUL
-```
+명령은 저장소 문서를 그대로 따라 하세요.
 
-`JWT_SECRET`이 없거나 짧으면 애플리케이션이 뜨지 않습니다. 예전에 만든 `.env`를 쓰고 있다면 이 값을 추가하세요.
-
-8080이 사용 중이면 `./gradlew bootRun --args='--server.port=18080'`.
+- [ ] [`.env` 만들기](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#61-처음-한-번) — `JWT_SECRET`을 빠뜨리면 애플리케이션이 뜨지 않습니다
+- [ ] [로컬 MySQL 실행](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#62-로컬-mysql) → `healthy`
+- [ ] [애플리케이션 실행](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#63-애플리케이션) → `Tomcat started on port 8080`
+- [ ] [빌드와 테스트](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#64-빌드와-테스트) → `BUILD SUCCESSFUL`
 
 ## 4. 매일 일하는 순서
 
