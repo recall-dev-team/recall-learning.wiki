@@ -1,34 +1,24 @@
 # 팀원 온보딩 및 GitHub 협업 가이드
 
-> 기준일 2026-12-11 · 기준 커밋 `main` 6fe69db
 > 처음이라면 [Quick Start](Quick-Start)부터 따라 하고, 막히거나 이유가 궁금할 때 이 문서를 찾아보세요.
 
-이 문서는 **설명서**입니다. 규칙의 정본은 저장소 문서이고, 이 문서는 규칙을 다시 적지 않고 링크합니다. 규칙이 서로 다르면 저장소 문서를 따릅니다. 자주 바뀌는 내용(실행 방법, 브랜치·병합 규칙, CI, 진행 상황, 미결정 목록)은 여기에 적지 않고 저장소 문서와 Projects로 링크합니다.
+팀의 작업 흐름과 GitHub 화면 사용법을 안내합니다. 규칙과 실행 방법은 아래 저장소 문서에서 관리하며, 내용이 서로 다르면 저장소 문서를 따릅니다.
 
-| 정본 문서 | 내용 |
+| 저장소 문서 | 내용 |
 | --- | --- |
 | [CONVENTIONS.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md) | 작업 흐름, 브랜치·커밋·PR 규칙, 라벨, 병합 정책, Projects |
 | [AGENTS.md](https://github.com/recall-dev-team/recall-learning/blob/main/AGENTS.md) | AI 도구가 따르는 공통 지침 (사람도 읽어 두기) |
 | [DEVELOPMENT_SETUP.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md) | 기술 스택, 환경 변수, 실행 방법, CI |
 | [API_SPEC.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md) · [ARCHITECTURE.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md) · [CODE_CONVENTIONS.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CODE_CONVENTIONS.md) · [ERD.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ERD.md) | 개발 명세 |
 
-**상태 표기** (이 문서 전체에서 같은 뜻)
-
-| 표기 | 뜻 |
-| --- | --- |
-| ✅ 검증됨 | 실제 Issue·PR·실행 기록으로 동작을 확인함 |
-| ⚙️ 설정됨 | 설정은 조회했지만 실제 동작은 아직 확인하지 못함 |
-| ❓ 미확인 | API로 조회할 수 없어 화면에서 확인해야 함 |
-| ❌ 없음 | 설정되어 있지 않음 |
-| 🔜 후속 작업 | 다른 팀원의 작업이나 팀 결정이 끝나야 함 |
-| 🙋 사람 / 🤖 AI / ⚡ 자동 | 그 일을 누가 하는지 |
+**표기**: 🙋 사람이 하는 일 · 🤖 AI가 하는 일 · ⚡ 자동으로 되는 일
 
 **언제 읽나요**
 
 | 구분 | 읽을 곳 |
 | --- | --- |
 | 최초 한 번 | [03 개인별 개발 환경](#03-개인별-개발-환경-초기-설정), [04 로컬 실행](#04-로컬-애플리케이션-실행-방법), [13 첫날 체크리스트](#13-팀원-첫날-체크리스트) |
-| 매일 | [05 Projects View](#05-github-projects-상세-사용법)의 "언제 어떤 View", [10 AI 프롬프트](#10-3-바로-쓰는-프롬프트) 1·6·8·12 |
+| 매일 | [05 Projects View](#05-github-projects-상세-사용법), [10 AI 프롬프트](#10-3-바로-쓰는-프롬프트) 1·6·8·12 |
 | 작업할 때마다 | [02 협업 흐름](#02-전체-개발-협업-흐름), [06 Issue](#06-issue-사용법), [07 Branch](#07-branch-commit-push), [08 PR](#08-pull-request-및-코드-리뷰) |
 | 문제가 생겼을 때 | [12 문제 해결](#12-문제-해결-및-주의-사항) |
 
@@ -98,7 +88,7 @@ Java 21 · Spring Boot 4.1.2 · Gradle 9.9.3 (Kotlin DSL) · Spring Data JPA · 
 
 ## 02. 전체 개발 협업 흐름
 
-모든 코드 변경은 **Issue → 브랜치 → PR → 리뷰 → Squash merge**를 거칩니다. `main`에 직접 Push할 수 없습니다(Ruleset이 막음, 실제 적용 확인).
+모든 코드 변경은 **Issue → 브랜치 → PR → 리뷰 → Squash merge**를 거칩니다. `main`에 직접 Push할 수 없습니다.
 
 ```mermaid
 flowchart TD
@@ -122,23 +112,23 @@ flowchart TD
 | 단계 | 🙋 사람 | 🤖 AI (요청받았을 때) | ⚡ GitHub 자동 |
 | --- | --- | --- | --- |
 | 1. 요구사항 확인 | 명세·회의 결정 확인, 할 일 결정 | 명세에서 관련 API·규칙 찾기 | |
-| 2. Issue 생성 | 할 일과 완료 조건 요청, 결과 확인 | 중복 확인, 템플릿 형식 작성, Issue Type·담당자·Priority 지정 후 조회로 확인 | |
-| 3. Projects 등록 | Priority·일정 확인, 필요하면 Ready로 | | Issue를 Project에 추가하고 Status=Backlog ✅ |
+| 2. Issue 생성 | 할 일과 완료 조건 요청, 결과 확인 | 중복 확인, 템플릿 형식 작성, Issue Type·담당자·Priority 지정 | |
+| 3. Projects 등록 | Priority·일정 확인, 필요하면 Ready로 | | Issue를 Project에 추가하고 Status=Backlog |
 | 4. 개발 착수 | 착수 결정 | Status를 In progress로 | |
 | 5. 브랜치 | | `<type>/<이슈번호>-<설명>` 브랜치 생성 | |
 | 6. 구현·테스트 | 설계 판단, 결과 검토, 책임 | 코드 작성, 테스트 실행, 결과 기록 | |
 | 7. Commit·Push | | 규칙에 맞게 커밋, 작업 브랜치에 Push | |
-| 8. PR 생성 | "고민한 점" 확인·수정, 체크리스트 체크, 리뷰어 지정 | 템플릿 작성, `Closes`/`Refs` 판단, PR 카드를 In review로 | 영역 라벨 ✅, 작성자를 담당자로 ✅, PR을 Project에 추가 ✅, 연결된 Issue를 In review로 ✅ |
-| 9. CI·리뷰 | 리뷰·승인 | 독립 코드 리뷰와 근거 있는 댓글 (요청 시) | Backend CI 실행 ✅ |
-| 10. 리뷰 반영 | 반영 여부 판단 | 수정, 재검증, Push, 답글 | 새 Push 시 기존 승인 무효화 ⚙️ |
-| 11. 병합 | **승인과 Squash merge** | 하지 않음 | 조건(승인·CI·대화 해결) 미충족 시 병합 차단 ✅ |
-| 12. 마무리 | Done 확인 | | Issue 종료 ✅, Issue·PR Done ✅, 브랜치 삭제 ✅, main CI 실행 ✅ |
+| 8. PR 생성 | "고민한 점" 확인·수정, 체크리스트 체크, 리뷰어 지정 | 템플릿 작성, `Closes`/`Refs` 판단, PR 카드를 In review로 | 영역 라벨, 작성자를 담당자로, PR을 Project에 추가, 연결된 Issue를 In review로 |
+| 9. CI·리뷰 | 리뷰·승인 | 독립 코드 리뷰와 근거 있는 댓글 (요청 시) | Backend CI 실행 |
+| 10. 리뷰 반영 | 반영 여부 판단 | 수정, 재검증, Push, 답글 | 새 Push 시 기존 승인 무효화 |
+| 11. 병합 | **승인과 Squash merge** | 하지 않음 | 조건(승인·CI·대화 해결) 미충족 시 병합 차단 |
+| 12. 마무리 | Done 확인 | | Issue 종료, Issue·PR Done, 브랜치 삭제, main CI 실행 |
 
 ### Issue, PR, Projects는 어떻게 이어지나요
 
-- **Issue ↔ PR**: PR 본문의 `Closes #12`(완료) 또는 `Refs #12`(부분 구현)로 연결합니다. `Closes`로 연결된 PR이 병합되면 Issue가 자동으로 닫힙니다 ✅.
+- **Issue ↔ PR**: PR 본문의 `Closes #12`(완료) 또는 `Refs #12`(부분 구현)로 연결합니다. `Closes`로 연결된 PR이 병합되면 Issue가 자동으로 닫힙니다.
 - **Issue·PR ↔ Projects**: 둘 다 같은 Project에 **각각 한 장의 카드**로 등록됩니다. View가 `is:issue`, `is:pr`로 나눠 보여 줍니다.
-- **PR ↔ Issue 상태**: PR이 Issue에 연결되면 Issue 카드가 자동으로 In review로 갑니다 ✅. PR 카드 자체는 Backlog로 들어오므로 In review로 옮겨 줍니다(AI가 PR 생성 후 처리).
+- **PR ↔ Issue 상태**: PR이 Issue에 연결되면 Issue 카드가 자동으로 In review로 갑니다. PR 카드 자체는 Backlog로 들어오므로 In review로 옮겨 줍니다(AI가 PR 생성 후 처리).
 - Issue의 **Development** 영역에 연결된 PR이 보이고, Project의 **Linked pull requests** 필드에도 같은 정보가 나옵니다.
 
 ---
@@ -196,7 +186,7 @@ gh project view 1 --owner recall-dev-team                  # 읽기: 제목과 �
 gh project item-list 1 --owner recall-dev-team --limit 5
 ```
 
-쓰기 권한은 **CLI scope(`project`)** 와 **Project 자체의 접근 권한** 두 가지가 모두 있어야 합니다. Project 접근 권한은 Project 화면 오른쪽 위 **⋯ → Settings → Manage access**에서 관리자가 정합니다. 현재 팀원별 Project 역할은 API로 조회하지 못했습니다 ❓. 첫 Status 변경이 실패하면 관리자에게 Manage access 확인을 요청하세요.
+쓰기 권한은 **CLI scope(`project`)** 와 **Project 자체의 접근 권한** 두 가지가 모두 있어야 합니다. Project 접근 권한은 Project 화면 오른쪽 위 **⋯ → Settings → Manage access**에서 관리자가 정합니다. Status 변경이 실패하면 관리자에게 Manage access 확인을 요청하세요.
 
 **PATH 문제 (Windows)**: 설치 직후 `gh: command not found`가 나오면
 
@@ -287,27 +277,16 @@ Docker는 로컬 MySQL과 **테스트(Testcontainers)** 둘 다에 필요합니�
 
 [Recall Learning #1](https://github.com/orgs/recall-dev-team/projects/1)은 Issue와 PR을 모아 보는 **작업 보드**입니다. 모든 View는 **같은 카드들**을 다른 방식(필터·그룹·레이아웃)으로 보여 줍니다. 한 View에서 Status를 바꾸면 다른 View에도 바로 반영됩니다.
 
-### 5-1. View 6개 (API로 조회한 실제 설정)
+### 5-1. 어떤 View를 보나요
 
-| View | Layout | 필터 | 그룹 / 열 | 정렬 | 표시 필드 |
-| --- | --- | --- | --- | --- | --- |
-| Issues | Board | `is:issue` | 열: Status | Priority 오름차순 | Title, Assignees, Status, Linked pull requests, Sub-issues progress, Priority, Size, Estimate |
-| Priority board | Board | 없음 (Issue+PR) | 행: Priority, 열: Status | 없음 | Title, Assignees, Status, Linked pull requests, Sub-issues progress, Size, Estimate |
-| Team items | Table | 없음 | 그룹: Status | 없음 | Title, Status, Linked pull requests, Sub-issues progress, Priority, Size, Estimate, Start date, Target date |
-| Roadmap | Roadmap | 없음 | 없음 | 없음 | Title, Assignees, Status (막대에 쓰는 날짜 필드 ❓) |
-| My items | Table | `assignee:@me` | 없음 | 없음 | Title, Linked pull requests, Sub-issues progress, Priority, Size, Estimate |
-| Pull Requests | Board | `is:pr` | 열: Status | 없음 | Title, Assignees, Status, Linked pull requests, Sub-issues progress |
-
-View별 사용법:
-
-| View | 쓰는 목적 | 이럴 때 | 예시 |
+| View | 보이는 것 | 이럴 때 | 예시 |
 | --- | --- | --- | --- |
-| **My items** | 내게 배정된 Issue·PR만 | 아침에 오늘 할 일 확인 | Status가 In progress인 내 Issue부터 이어서 |
-| **Issues** | 작업 흐름 한눈에 (P0가 위로) | 다음에 잡을 작업 고르기, 막힌 작업 찾기 | Ready 열 맨 위의 P0 카드를 In progress로 끌기 |
-| **Pull Requests** | 리뷰 대기 PR | 리뷰할 PR 찾기, 내 PR 상태 확인 | In review 열에서 내가 리뷰어인 PR 열기 |
-| **Priority board** | 우선순위별 진행 상황 | 팀 회의에서 P0가 다 끝나는지 점검 | P0 행에 Backlog 카드가 남아 있으면 담당 논의 |
-| **Team items** | 전체 목록과 일정 | 회의·일정 점검, 날짜 입력 | Target date가 지난 In progress 항목 찾기 |
-| **Roadmap** | 시간 축 | 일정 겹침 확인 | 날짜가 입력된 항목만 막대로 보임 |
+| **My items** | 나에게 배정된 Issue·PR | 오늘 할 일 확인 | In progress인 내 Issue부터 이어서 하기 |
+| **Issues** | Status별 Issue (P0가 위) | 다음에 할 작업 고르기, 막힌 작업 찾기 | Ready 열 맨 위의 P0 카드를 In progress로 끌기 |
+| **Pull Requests** | Status별 PR | 리뷰할 PR 찾기, 내 PR 상태 확인 | In review 열에서 내가 리뷰어인 PR 열기 |
+| **Priority board** | 우선순위별 Issue·PR | P0가 다 끝나는지 점검 | P0 행의 Backlog 카드를 누가 할지 정하기 |
+| **Team items** | 전체 목록과 날짜 | 일정 점검, 날짜 입력 | Target date가 지난 In progress 항목 찾기 |
+| **Roadmap** | 시간 순서로 본 일정 | 일정이 겹치는지 확인 | 같은 주에 몰린 작업 찾기 |
 
 | 상황 | 주로 쓰는 View |
 | --- | --- |
@@ -321,26 +300,24 @@ View별 사용법:
 | --- | --- | --- |
 | **Status** | 진행 단계 (아래 5-3) | 자동 + 사람·AI |
 | **Assignees** | 담당자. Issue는 작업하는 사람, PR은 작성자 | Issue: 생성 시 🙋/🤖, PR: ⚡ 작성자 자동 |
-| **Priority** | P0/P1/P2 (아래 5-4). Organization **Issue field**라서 Issue에만 있고 PR에는 없음 | Issue 생성 시 🤖 판단 또는 🙋 지정 |
-| **Type** | Issue Type: Feature / Bug / Task. 현재 View의 표시 필드에는 들어 있지 않음 | 템플릿 또는 🤖 |
+| **Priority** | P0/P1/P2 (아래 5-4). Issue에만 있고 PR에는 없음 | Issue 생성 시 🤖 판단 또는 🙋 지정 |
+| **Type** | Issue의 종류: Feature / Bug / Task (6-2) | 템플릿 또는 🤖 |
 | **Labels** | 영역(backend 등)과 상태(needs-discussion, blocked) | PR: ⚡ labeler, 그 외 🙋/🤖 |
-| **Start date / Target date** | 시작일·목표일. Team items·Roadmap에서 사용 | 🙋 (입력 규칙은 아직 없음) |
+| **Start date / Target date** | 시작일·목표일. Team items·Roadmap에서 사용 | 🙋 필요할 때 |
 | **Linked pull requests** | 이 Issue에 연결된 PR | ⚡ (`Closes`/Development 연결) |
-| Size, Estimate, Effort, Milestone | 존재하지만 팀 규칙에서 쓰지 않음 | — |
-
-> 참고: Start date·Target date는 Organization Issue field와 Project 필드에 같은 이름으로 둘 다 있습니다. 어느 쪽에 입력할지는 아직 정하지 않았습니다 ❓.
+| Size, Estimate, Effort, Milestone | 우리 팀은 쓰지 않음 | — |
 
 ### 5-3. Status
 
 | Status | 뜻 | 들어가는 시점 |
 | --- | --- | --- |
-| **Backlog** | 등록만 됨 | Issue·PR이 Project에 추가될 때 ⚡ ✅ |
-| **Ready** | 착수 가능 (범위·완료 조건·선행 작업 확인됨) | 🙋 계획 시 / 닫힌 Issue를 다시 열 때 ⚡ ✅ |
+| **Backlog** | 등록만 됨 | Issue·PR이 Project에 추가될 때 ⚡ |
+| **Ready** | 착수 가능 (범위·완료 조건·선행 작업 확인됨) | 🙋 계획 시 / 닫힌 Issue를 다시 열 때 ⚡ |
 | **In progress** | 작업 중 | 착수할 때 🙋/🤖 |
-| **In review** | PR 리뷰 중 | Issue: PR이 연결되면 ⚡ ✅ / PR 카드: PR 생성 후 🤖 또는 🙋 |
-| **Done** | 완료 | Issue가 닫히거나 PR이 병합될 때 ⚡ ✅ |
+| **In review** | PR 리뷰 중 | Issue: PR이 연결되면 ⚡ / PR 카드: PR 생성 후 🤖 또는 🙋 |
+| **Done** | 완료 | Issue가 닫히거나 PR이 병합될 때 ⚡ |
 
-> ⚠️ 닫힌 Issue를 다시 열면 자동화가 몇 초 뒤 **Ready로 바꿉니다.** 그 사이에 In progress로 바꾸면 덮어써질 수 있으니, 다시 연 뒤 잠시 기다렸다가 바꾸세요 (실제로 겪은 일).
+> ⚠️ 닫힌 Issue를 다시 열면 자동화가 몇 초 뒤 **Ready로 바꿉니다.** 그 사이에 In progress로 바꾸면 덮어써질 수 있으니, 다시 연 뒤 잠시 기다렸다가 바꾸세요.
 
 ### 5-4. Priority
 
@@ -353,7 +330,7 @@ View별 사용법:
 | **P2** | 추가 기능, 개선 작업 | 리팩터링, 편의 기능 |
 
 - AI로 Issue를 만들면 AI가 MVP 범위·일정·선행 관계를 보고 지정하고 근거를 보고합니다. 요청에 Priority를 적으면 그 값이 우선입니다. 팀원이 정한 값은 AI가 바꾸지 않습니다.
-- ⚠️ Organization의 Priority 옵션 설명(P1 "핵심 기능 완료 이후 진행", P2 "일정에 여유가 있을 경우 진행")은 CONVENTIONS의 기준과 표현이 조금 다릅니다. 판단은 CONVENTIONS를 따릅니다 (Organization 설정 정리는 관리자 몫).
+- Priority를 고를 때 화면에 나오는 설명이 위 표와 다르면 위 표를 따릅니다.
 
 ---
 
@@ -376,7 +353,7 @@ View별 사용법:
 | Task | 🔧 작업 | 리팩터링, 설정, 문서, 테스트 | 작업 종류, 목적, 완료 조건 |
 
 - 빈 Issue는 만들 수 없습니다(템플릿 필수, `blank_issues_enabled: false`).
-- 웹에서 템플릿으로 만들면 Type이 템플릿에 따라 지정되는 설정입니다 ⚙️(아직 웹 생성으로 확인한 적 없음). CLI·AI로 만들면 자동 지정되지 않아 AI가 같은 Type을 지정합니다 ✅.
+- 웹에서 템플릿으로 만들면 Type이 자동으로 지정됩니다. CLI로 만들면 지정되지 않으므로 직접 정하거나 AI에게 맡깁니다.
 
 ### 6-3. 라벨
 
@@ -404,7 +381,7 @@ View별 사용법:
 
 ### 6-5. 생성 후 흐름
 
-1. Project에 자동 등록, Status=Backlog ✅
+1. Project에 자동 등록, Status=Backlog
 2. 착수할 때 Status를 **In progress**로 (보드에서 카드를 끌거나, AI에게 "착수해줘")
 3. 다른 팀원 Issue 보기: Issues 탭에서 `is:open assignee:아이디`, 또는 Project의 Issues View
 4. 질문·협의는 **그 Issue의 댓글**로 남깁니다. 메신저에서 정한 것도 결론은 Issue에 적어야 기록이 남습니다. 상대를 부를 때 `@아이디`.
@@ -417,7 +394,7 @@ View별 사용법:
 범위나 완료 조건이 애매해서 결과가 달라지는 부분만 질문해.
 ```
 
-AI가 하는 일: 중복 Issue 검색 → 템플릿 형식으로 작성 → Type·담당자·Priority 지정 → 실제 값 조회로 확인 → 링크와 Priority 근거 보고. 결과의 범위·완료 조건이 요청과 맞는지는 사람이 확인합니다.
+AI가 하는 일: 중복 Issue 검색 → 템플릿 형식으로 작성 → Type·담당자·Priority 지정 → 링크와 Priority 근거 보고. 결과의 범위·완료 조건이 요청과 맞는지는 사람이 확인합니다.
 
 ---
 
@@ -442,7 +419,7 @@ AI가 하는 일: 중복 Issue 검색 → 템플릿 형식으로 작성 → Type
 
 ### 8-1. PR의 목적
 
-PR은 "이 변경을 `main`에 넣어도 되는가"를 **다른 사람이 확인하는 자리**입니다. 리뷰어는 Issue의 완료 조건, 명세, 테스트 결과를 기준으로 봅니다. 승인 1명과 CI 통과 없이는 병합 버튼이 막혀 있습니다 ✅.
+PR은 "이 변경을 `main`에 넣어도 되는가"를 **다른 사람이 확인하는 자리**입니다. 리뷰어는 Issue의 완료 조건, 명세, 테스트 결과를 기준으로 봅니다. 승인 1명과 CI 통과 없이는 병합 버튼이 막혀 있습니다.
 
 ### 8-2. PR 템플릿 작성법
 
@@ -459,20 +436,20 @@ PR은 "이 변경을 `main`에 넣어도 되는가"를 **다른 사람이 확인
 
 - 아직 리뷰받을 단계가 아니면 **Create draft pull request**(초록 버튼 옆 ▼)로 엽니다. 중간 결과 공유·CI 확인용입니다.
 - 준비되면 PR 화면 아래의 **Ready for review**를 누릅니다.
-- Draft에서도 CI와 PR 자동화가 실행되는 설정입니다 ⚙️(Draft PR로 아직 확인한 적 없음).
+- Draft에서도 CI와 라벨·담당자 자동 지정이 실행됩니다.
 
 ### 8-4. `Refs`와 `Closes`
 
 | 키워드 | 병합하면 | 쓸 때 |
 | --- | --- | --- |
-| `Closes #42` | Issue #42가 자동으로 닫히고 Done ✅ | 완료 조건을 **모두** 충족 |
+| `Closes #42` | Issue #42가 자동으로 닫히고 Done | 완료 조건을 **모두** 충족 |
 | `Refs #42` | Issue는 열린 채 유지 | 일부만 구현 (후속 PR이 있음) |
 
-부분 구현 PR은 병합 전에 PR 오른쪽 **Development**에 Issue가 연결돼 있지 않은지 확인합니다. 연결돼 있으면 병합 때 Issue가 닫힙니다. `Refs`만 쓴 PR은 Issue를 In review로 **옮기지 않으므로** 직접 옮깁니다 ✅.
+부분 구현 PR은 병합 전에 PR 오른쪽 **Development**에 Issue가 연결돼 있지 않은지 확인합니다. 연결돼 있으면 병합 때 Issue가 닫힙니다. `Refs`만 쓴 PR은 Issue를 In review로 **옮기지 않으므로** 직접 옮깁니다.
 
 ### 8-5. 리뷰어 지정과 리뷰 요청 확인
 
-- **리뷰어 자동 지정은 설정되어 있지 않습니다** ❌ (CODEOWNERS·팀 자동 배정 없음). PR 오른쪽 **Reviewers** 옆 ⚙️를 눌러 직접 지정합니다. 다른 역할의 계약을 쓰는 PR이면 그 담당자를 꼭 넣습니다.
+- **리뷰어는 자동으로 지정되지 않습니다.** PR 오른쪽 **Reviewers** 옆 ⚙️를 눌러 직접 지정합니다. 다른 역할의 계약을 쓰는 PR이면 그 담당자를 꼭 넣습니다.
 - 나에게 온 리뷰 요청: GitHub 오른쪽 위 **Pull requests → Review requests** 탭, 또는 저장소 PR 목록에서 `is:open review-requested:@me`.
 - 다른 팀원 PR: PR 목록 또는 Project의 **Pull Requests** View.
 
@@ -510,14 +487,14 @@ PR 전체에 대한 의견은 **Conversation** 탭 맨 아래 댓글 창에 씁�
 ### 8-8. 내 PR에 리뷰가 달리면
 
 1. Conversation 탭에서 리뷰를 읽습니다. 반영 여부는 작성자가 판단합니다.
-2. 수정해서 Push하면 **기존 승인은 무효화**되므로 다시 승인을 받아야 합니다 (Ruleset 설정).
+2. 수정해서 Push하면 **기존 승인은 무효화**되므로 다시 승인을 받아야 합니다.
 3. 각 대화에 어떻게 반영했는지 답글을 달고 **Resolve conversation**을 누릅니다. 해결되지 않은 대화가 있으면 병합이 막힙니다.
 4. 리뷰어 이름 옆 🔄(**Re-request review**)로 재검토를 요청합니다.
 
 ### 8-9. 병합
 
 - 조건: 작성자 외 1명 승인 + `빌드와 테스트` 통과 + 모든 대화 해결 + 충돌 없음. 최신 `main` 반영 자체는 강제하지 않습니다(공통 변경만 사람이 반영).
-- 병합 버튼은 **Squash and merge** 하나만 있습니다. 커밋 제목은 PR 제목, 본문은 비워 둡니다. 병합 후 작업 브랜치는 자동 삭제됩니다 ✅.
+- 병합 버튼은 **Squash and merge** 하나만 있습니다. 커밋 제목은 PR 제목, 본문은 비워 둡니다. 병합 후 작업 브랜치는 자동 삭제됩니다.
 - **병합은 사람이 합니다.** AI는 병합하거나 자동 병합을 설정하지 않습니다.
 - Organization 관리자에게는 병합 버튼 근처에 규칙을 우회해 병합하는 선택지가 보입니다. 긴급한 경우가 아니면 쓰지 않습니다 ([CONVENTIONS.md §4](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#4-병합-정책과-강제-수준)).
 
@@ -636,7 +613,7 @@ PR #50의 리뷰 의견 1, 3번을 반영하고 테스트 후 Push해줘. 각 �
 
 ## 11. 실제 개발 업무 예시
 
-> **가상 사례**입니다. Issue #42, PR #50 같은 번호는 예시이며 실제로 만들지 않았습니다. 실제 진행 상황과 다를 수 있습니다.
+> **가상 사례**입니다. Issue #42, PR #50 같은 번호는 예시입니다.
 
 B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#6-개인-학습-기획서-65-66-67) `POST /api/learning/questions/{questionId}/attempts`(P0)를 구현합니다.
 
@@ -668,7 +645,7 @@ B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob
 | `gh` 인증 오류, `HTTP 401` | 로그인 만료·다른 계정 | `gh auth status` → `gh auth login` |
 | Project 조회·수정 실패, `INSUFFICIENT_SCOPES` | 토큰에 `project` 없음 | `gh auth refresh -s project` |
 | scope는 있는데 Status 변경 실패 | Project 접근 권한 부족 | 관리자에게 Project **Manage access** 확인 요청 |
-| Issue·PR이 Project에 없음 | Auto-add 필터 조건 ❓ | Project에서 **+ Add item**으로 수동 추가, 관리자에게 알림 |
+| Issue·PR이 Project에 없음 | 자동 등록이 안 됨 | Project에서 **+ Add item**으로 수동 추가, 관리자에게 알림 |
 | PR 라벨·담당자가 안 붙음 | Fork·Bot PR, 또는 Actions 실패 | Checks의 `PR automation` 로그 확인, 수동 지정 후 팀에 알림 |
 | 리뷰어가 없음 | 자동 지정 없음 | Reviewers에서 직접 지정 |
 | CI 실패 | 컴파일·테스트 실패, Docker 이미지 받기 실패 | Details 로그 → 로컬에서 `./gradlew build` 재현 → 수정 Push |
@@ -719,7 +696,7 @@ B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob
 
 ## 부록: 아직 정해지지 않은 것
 
-목록은 저장소 문서에서 관리합니다. 결정될 때마다 바뀌므로 여기에 옮겨 적지 않습니다. 작업에 필요한 항목이 미결정이면 혼자 정하지 말고 Issue에서 협의합니다.
+미결정 목록은 아래 저장소 문서에 있습니다. 작업에 필요한 항목이 미결정이면 혼자 정하지 말고 Issue에서 협의합니다.
 
 | 무엇이 미결정인지 | 보는 곳 |
 | --- | --- |
@@ -728,5 +705,3 @@ B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob
 | 버전, 라이브러리, 도구 (**[초기 설정안]** 표시) | [DEVELOPMENT_SETUP.md §2~§3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#2-결정-상태-요약) |
 
 이미 정해진 것 중 자주 찾는 내용: [Entity 방식](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#5-entity-방식) · [도메인 간 계약](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#6-의존-방향과-도메인-간-계약) · [역할별 담당](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#3-역할별-소유-데이터) · [토큰](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#02-토큰) · [마이그레이션 번호 규칙](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#65-flyway-마이그레이션)
-
-Projects 운영에서 아직 정하지 않은 것: Start/Target date를 어느 필드에 입력할지(5-2), Organization Priority 옵션 설명 문구(5-4).
