@@ -33,12 +33,15 @@ git config user.email "숫자+아이디@users.noreply.github.com"   # GitHub Set
 필요: JDK 21, Docker Desktop(켜 둔 상태), IntelliJ(선택)
 
 ```bash
-cp .env.example .env           # DB_USERNAME, DB_PASSWORD, MYSQL_ROOT_PASSWORD만 채움
+cp .env.example .env           # DB_USERNAME, DB_PASSWORD, MYSQL_ROOT_PASSWORD, JWT_SECRET을 채움
+openssl rand -base64 48        # 나온 값을 .env의 JWT_SECRET에 넣음 (32바이트 이상)
 docker compose up -d --wait    # MySQL 8.4 → (healthy)
 ./gradlew bootRun              # "Tomcat started on port 8080"
-curl -i http://localhost:8080/ # 401이면 정상 (보안 설정 전)
-./gradlew build                # 테스트 4개 통과
+curl -i http://localhost:8080/ # 401이면 정상 (로그인 토큰이 없어서)
+./gradlew build                # BUILD SUCCESSFUL
 ```
+
+`JWT_SECRET`이 없거나 짧으면 애플리케이션이 뜨지 않습니다. 예전에 만든 `.env`를 쓰고 있다면 이 값을 추가하세요.
 
 8080이 사용 중이면 `./gradlew bootRun --args='--server.port=18080'`.
 
@@ -83,7 +86,7 @@ AI는 **승인·병합을 하지 않습니다.** AI가 쓴 코드와 PR 설명�
 ## 6. 꼭 지킬 것
 
 - `main`에 직접 Push·강제 Push 하지 않기 (Ruleset이 막음)
-- 비밀번호·토큰·`.env`·개인 연락처·회의 원문을 커밋·Issue·PR에 쓰지 않기 (공개 저장소)
+- 비밀번호·토큰·`.env`·개인 연락처·회의 원문·개인의 발언을 커밋·Issue·PR에 쓰지 않기 (공개 저장소)
 - 다른 역할의 패키지는 고치지 말고 Issue 댓글로 협의
 - 명세의 [제안]·[미결정] 항목은 혼자 정하지 않기
 
@@ -93,5 +96,6 @@ AI는 **승인·병합을 하지 않습니다.** AI가 쓴 코드와 PR 설명�
 | --- | --- |
 | `gh` 권한 오류 | `gh auth status`, `gh auth refresh -s project` |
 | Docker·테스트 실패 | Docker Desktop 실행 여부 |
+| 앱이 시작하다 꺼짐 | `.env`의 `JWT_SECRET`(32바이트 이상)과 DB 값 |
 | 병합 버튼 비활성 | PR 아래 체크 목록의 빨간 항목 |
 | 그 밖에 | [가이드 12. 문제 해결](팀원-온보딩-및-GitHub-협업-가이드#12-문제-해결-및-주의-사항) |

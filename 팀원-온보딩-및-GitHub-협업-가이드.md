@@ -1,9 +1,9 @@
 # 팀원 온보딩 및 GitHub 협업 가이드
 
-> 기준일 2026-12-10 · 기준 커밋 `main` 7a1ba2b
+> 기준일 2026-12-11 · 기준 커밋 `main` 65b3ffc
 > 처음이라면 [Quick Start](Quick-Start)부터 따라 하고, 막히거나 이유가 궁금할 때 이 문서를 찾아보세요.
 
-이 문서는 **설명서**입니다. 규칙의 정본은 저장소 문서이고, 이 문서는 규칙을 다시 적지 않고 링크합니다. 규칙이 서로 다르면 저장소 문서를 따릅니다.
+이 문서는 **설명서**입니다. 규칙의 정본은 저장소 문서이고, 이 문서는 규칙을 다시 적지 않고 링크합니다. 규칙이 서로 다르면 저장소 문서를 따릅니다. 자주 바뀌는 내용(진행 상황, 미결정 목록, 테스트 구성)은 여기에 적지 않고 저장소 문서와 Projects로 링크합니다.
 
 | 정본 문서 | 내용 |
 | --- | --- |
@@ -68,9 +68,9 @@
 
 | 역할 | 패키지 | 소유 데이터 |
 | --- | --- | --- |
-| A. 회원 및 문제집 | `user`, `problemset`, `global`의 공통 예외 | 회원, 인증·인가, 문제집과 문제 |
+| A. 회원 및 문제집 | `user`, `problemset`, `global`의 공통 예외·`SecurityConfig`·JWT 필터 | 회원, 인증·인가, 문제집과 문제 |
 | B. 개인 학습 및 복습 | `learning` | 풀이 기록, 채점, 복습 상태 |
-| C. 스터디 및 모임 | `study`, `meeting`, Flyway 마이그레이션 | 스터디·구성원, 모임, 학습 범위, 안건·토론 결과 |
+| C. 스터디 및 모임 | `study`, `meeting`, Flyway 마이그레이션, `global`의 `BaseEntity`·`JpaAuditingConfig` | 스터디·구성원, 모임, 학습 범위, 안건·토론 결과 |
 
 다른 역할의 패키지는 고치지 않습니다. 필요한 기능은 상대 도메인의 **계약**(application 계층의 `*Reader`·`*Writer`)으로 요청합니다 ([ARCHITECTURE.md §6](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#6-의존-방향과-도메인-간-계약)).
 
@@ -92,7 +92,7 @@ Java 21 · Spring Boot 4.1.2 · Gradle 9.9.3 (Kotlin DSL) · Spring Data JPA · 
 | Pull Requests | 코드 변경, 리뷰, 검증 결과 | 공개 | [Pull requests](https://github.com/recall-dev-team/recall-learning/pulls) |
 | Actions | CI(빌드·테스트)와 PR 자동화 실행 기록 | 공개 | [Actions](https://github.com/recall-dev-team/recall-learning/actions) |
 
-> ⚠️ 저장소, Issue, PR, Wiki는 **누구나 볼 수 있습니다.** Notion 원문, 회의록, 개인 연락처, 비밀번호·토큰은 적지 않습니다 ([CONVENTIONS.md §7](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#7-민감정보)).
+> ⚠️ 저장소, Issue, PR, Wiki는 **누구나 볼 수 있습니다.** Notion 원문, 회의록 원문, 회의에서 누가 무슨 말을 했는지, 개인 연락처, 비밀번호·토큰은 적지 않습니다. 회의에서 정한 내용은 무엇을 정했는지, 기술적인 이유, 결정한 역할(A/B/C)만 요약해 Issue·PR에 적을 수 있습니다 ([CONVENTIONS.md §7](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#7-민감정보)).
 
 ---
 
@@ -272,15 +272,17 @@ Docker는 로컬 MySQL과 **테스트(Testcontainers)** 둘 다에 필요합니�
 cp .env.example .env            # PowerShell: Copy-Item .env.example .env
 ```
 
-`.env`를 열어 값이 빈 항목 중 아래 세 개만 채웁니다. 값은 각자 정하며 공유·커밋하지 않습니다(`.env`는 Git이 무시).
+`.env`를 열어 값이 빈 항목 중 아래 네 개를 채웁니다. 값은 각자 정하며 공유·커밋하지 않습니다(`.env`는 Git이 무시).
 
 | 변수 | 채울 값 |
 | --- | --- |
 | `DB_USERNAME` | 로컬 DB 사용자 이름 (`root` 제외, 예: `recall`) |
 | `DB_PASSWORD` | 로컬 DB 비밀번호 |
 | `MYSQL_ROOT_PASSWORD` | 로컬 MySQL root 비밀번호 |
+| `JWT_SECRET` | JWT 서명 키. **32바이트 이상**의 임의 문자열. Git Bash에서 `openssl rand -base64 48`을 실행해 나온 값을 넣음 |
 
-`JWT_SECRET`, `GOOGLE_*`, `NAVER_*`, `KAKAO_*`는 **아직 비워 둡니다.** 회원·인증 작업(A)과 OAuth 콘솔 설정(미결정 10-2)이 끝나면 안내됩니다 🔜.
+- `JWT_SECRET`이 없거나 짧으면 **애플리케이션이 뜨지 않습니다.** 예전에 만든 `.env`를 쓰고 있다면 이 값을 추가하세요.
+- `GOOGLE_*`, `NAVER_*`, `KAKAO_*`는 소셜 로그인이 구현될 때까지 비워 둡니다 🔜. 변수별 설명과 지금 읽는 곳: [DEVELOPMENT_SETUP.md §5](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#5-환경-변수)
 
 ### 4-2. MySQL 실행과 확인
 
@@ -301,17 +303,17 @@ docker compose ps               # STATUS에 (healthy)
 
 ```
 The following 1 profile is active: "local"
-Successfully validated 0 migrations
+Successfully validated ... migration(s)
 Tomcat started on port 8080
 ```
 
-**초기 상태의 기대 응답**: 아직 보안 설정이 없어 모든 요청이 `401`입니다. 정상입니다.
+**기대 응답**: 로그인이 필요한 주소를 토큰 없이 부르면 `401`과 `{ code, message, details }` 형식의 오류 응답이 옵니다. 정상입니다.
 
 ```bash
 curl -i http://localhost:8080/   # HTTP/1.1 401
 ```
 
-- 마이그레이션 파일이 아직 없어 테이블도 없습니다(C 담당 🔜). Flyway는 이력 테이블만 만듭니다.
+- 테이블은 앱이 시작할 때 Flyway가 `src/main/resources/db/migration/`의 파일로 만듭니다. 마이그레이션을 추가할 때의 파일 이름 규칙: [DEVELOPMENT_SETUP.md §6.5](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#65-flyway-마이그레이션)
 - **IntelliJ에서 실행**: `RecallLearningApplication` 실행 구성 → **Modify options → Active profiles**에 `local`, **Working directory**는 저장소 루트(그래야 `.env`를 읽음). ❓ IntelliJ 실행은 아직 직접 확인하지 않음.
 - MySQL 없이 띄우기: `./gradlew bootTestRun` (Testcontainers의 임시 MySQL, 종료하면 데이터 사라짐) ❓ 아직 실행해 보지 않음.
 
@@ -323,7 +325,7 @@ curl -i http://localhost:8080/   # HTTP/1.1 401
 ```
 
 - 테스트는 Testcontainers가 `mysql:8.4` 컨테이너를 직접 띄웁니다. **Docker만 켜져 있으면** 되고 4-2의 MySQL은 필요 없습니다. 첫 실행은 이미지를 받느라 1분 정도 걸립니다.
-- 지금 있는 테스트 4개: 컨텍스트 로딩, MySQL 8.4 접속, Flyway 위치, Asia/Seoul `Clock`.
+- 성공하면 마지막에 `BUILD SUCCESSFUL`이 나옵니다. 테스트 파일 목록: [DEVELOPMENT_SETUP.md §4](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#4-저장소-구조-초기-설정안)
 - 실패 보고서: `build/reports/tests/test/index.html`
 
 ### 4-5. 종료와 정리
@@ -346,10 +348,10 @@ docker compose down -v          # 데이터까지 삭제 (DB를 새로 만들 �
 
 | 부분 | 필요한 작업 |
 | --- | --- |
-| 로그인·토큰 | A의 보안 설정, JWT, OAuth (미결정 10-1, 10-2, 10-10) |
-| 테이블 | C의 첫 Flyway 마이그레이션. Entity 방식(미결정 10-11) 결정 후 Entity 작성 |
-| 프론트엔드 | `frontend/` 없음. 연결 방식 미결정 10-9 |
+| 로그인·토큰 받기 | A의 로그인 API. 정해진 로그인 흐름은 [API_SPEC.md §2](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#2-회원-oauth-로그인) |
+| 프론트엔드 | `frontend/` 생성. 정해진 연결 방식은 [API_SPEC.md §0.3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#03-프론트엔드-연결) |
 
+지금 어디까지 됐는지는 [Project](https://github.com/orgs/recall-dev-team/projects/1)의 Issues View에서 확인합니다.
 ---
 
 ## 05. GitHub Projects 상세 사용법
@@ -468,7 +470,7 @@ View별 사용법:
 - **제목**: 접두사 없이 할 일. `답안 제출 API 구현` (O) / `[feat] 답안 제출` (X)
 - **목적**: 왜 필요한지 한두 문장 + 명세 위치(`API_SPEC.md §6`).
 - **범위**: 할 것과 **하지 않을 것**(다른 역할 영역, 후속 작업).
-- **완료 조건**: 확인할 수 있는 문장 체크리스트. `409 ATTEMPT_IN_PROGRESS 응답 테스트 통과` (O) / `잘 동작함` (X)
+- **완료 조건**: 확인할 수 있는 문장 체크리스트. `400 ATTEMPT_IN_PROGRESS 응답 테스트 통과` (O) / `잘 동작함` (X)
 - **담당자·Priority**: 담당자는 작업할 사람. Priority는 5-4 기준.
 
 ### 6-5. 생성 후 흐름
@@ -482,7 +484,7 @@ View별 사용법:
 
 ```
 학습 도메인 답안 제출 API(POST /api/learning/questions/{questionId}/attempts) Issue를 만들어줘.
-담당은 나. 완료 조건: 201 응답, 채점 전 재제출 409, 동시 제출 시 첫 풀이 1개, 테스트 통과.
+담당은 나. 완료 조건: 201 응답, 채점 전 재제출 400 ATTEMPT_IN_PROGRESS, 동시 제출 시 첫 풀이 1개, 테스트 통과.
 범위나 완료 조건이 애매해서 결과가 달라지는 부분만 질문해.
 ```
 
@@ -534,7 +536,7 @@ git merge origin/main           # rebase 대신 merge
 
 또는 PR 화면 아래의 **Update branch** 버튼(저장소에서 허용됨).
 
-- **반드시 반영해야 할 때**: 공통 코드(`global/`, `build.gradle.kts`, `application*.yml`), 도메인 간 계약, DB 마이그레이션을 바꾸는 PR은 병합 전에 최신 `main`을 반영하고 CI를 다시 통과시킵니다 ([CONVENTIONS.md §4 병합 전후 확인](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합-전후-확인)).
+- **반드시 반영해야 할 때**: 공통 코드(`global/`, `build.gradle.kts`, `application*.yml`), 도메인 간 계약, API 명세의 요청·응답·오류 코드, DB 마이그레이션을 바꾸는 PR은 병합 전에 최신 `main`을 반영하고 CI를 다시 통과시킵니다 ([CONVENTIONS.md §4 병합 전후 확인](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합-전후-확인)).
 - **충돌(Merge Conflict)이 나면**: 충돌 파일의 `<<<<<<<`~`>>>>>>>` 구간에서 남길 내용을 고르고, 테스트를 돌린 뒤 `git add` → `git commit`. 다른 역할의 코드가 충돌하면 임의로 고르지 말고 그 담당자에게 묻습니다. AI에게 "충돌 원인과 양쪽 변경 의도를 설명해줘"라고 먼저 요청하면 판단이 쉬워집니다.
 
 ### 7-4. AI 공동 작성자 표시
@@ -557,7 +559,7 @@ PR은 "이 변경을 `main`에 넣어도 되는가"를 **다른 사람이 확인
 | --- | --- | --- |
 | 관련 이슈 | 🤖 초안, 🙋 확인 | 완료 조건 전부 → `Closes #42`, 일부 → `Refs #42` |
 | 변경 사항 | 🤖 초안, 🙋 확인 | 실제 diff에 있는 것만 |
-| 왜 이렇게 했나요 / 고민한 점 | 🤖 초안, **🙋 반드시 읽고 수정** | 고려한 선택지와 근거. 본인이 설명할 수 있어야 함 |
+| 왜 이렇게 했나요 / 고민한 점 | 🤖 초안, **🙋 반드시 읽고 수정** | 고려한 선택지와 근거. 본인이 설명할 수 있어야 함. AI의 제안과 사람의 결정을 구분해서 적음 ([CONVENTIONS.md §8 기록](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#8-기록)) |
 | 테스트 방법 및 실행 결과 | 🤖 초안, 🙋 확인 | 실제 실행한 명령과 결과. 안 한 것은 "미실행 + 이유" |
 | 리뷰어에게 | 🙋 (선택) | 특히 봐 줬으면 하는 곳, 질문 |
 | 체크리스트 | **🙋만** | AI는 체크하지 않음 |
@@ -575,7 +577,7 @@ PR은 "이 변경을 `main`에 넣어도 되는가"를 **다른 사람이 확인
 | `Closes #42` | Issue #42가 자동으로 닫히고 Done ✅ | 완료 조건을 **모두** 충족 |
 | `Refs #42` | Issue는 열린 채 유지 | 일부만 구현 (후속 PR이 있음) |
 
-부분 구현 PR은 병합 전에 PR 오른쪽 **Development**에 Issue가 연결돼 있지 않은지 확인합니다. 연결돼 있으면 병합 때 Issue가 닫힙니다. `Refs`만 쓴 PR이 Issue를 In review로 옮기는지는 아직 확인하지 않았습니다 ❓.
+부분 구현 PR은 병합 전에 PR 오른쪽 **Development**에 Issue가 연결돼 있지 않은지 확인합니다. 연결돼 있으면 병합 때 Issue가 닫힙니다. `Refs`만 쓴 PR은 Issue를 In review로 **옮기지 않으므로** 직접 옮깁니다 ✅.
 
 ### 8-5. 리뷰어 지정과 리뷰 요청 확인
 
@@ -611,6 +613,9 @@ PR은 "이 변경을 `main`에 넣어도 되는가"를 **다른 사람이 확인
 
 PR 전체에 대한 의견은 **Conversation** 탭 맨 아래 댓글 창에 씁니다.
 
+- 리뷰 의견과 요약은 **한국어**로 씁니다. 코드, 파일 경로, 명령, 오류 메시지는 원문 그대로 둡니다 ([AGENTS.md §5](https://github.com/recall-dev-team/recall-learning/blob/main/AGENTS.md#5-pr-작성과-코드-리뷰)).
+- 리뷰봇(Codex)이 PR에 의견을 달 때도 있습니다. 봇의 의견은 참고용이고 필수 승인 1명은 팀원이 합니다.
+
 ### 8-8. 내 PR에 리뷰가 달리면
 
 1. Conversation 탭에서 리뷰를 읽습니다. 반영 여부는 작성자가 판단합니다.
@@ -623,7 +628,7 @@ PR 전체에 대한 의견은 **Conversation** 탭 맨 아래 댓글 창에 씁�
 - 조건: 작성자 외 1명 승인 + `빌드와 테스트` 통과 + 모든 대화 해결 + 충돌 없음. 최신 `main` 반영 자체는 강제하지 않습니다(공통 변경만 사람이 반영).
 - 병합 버튼은 **Squash and merge** 하나만 있습니다. 커밋 제목은 PR 제목, 본문은 비워 둡니다. 병합 후 작업 브랜치는 자동 삭제됩니다 ✅.
 - **병합은 사람이 합니다.** AI는 병합하거나 자동 병합을 설정하지 않습니다.
-- Organization 관리자에게는 병합 버튼 근처에 규칙을 우회해 병합하는 선택지가 보입니다. 긴급한 경우가 아니면 쓰지 않습니다 (운영 원칙은 팀 논의 중).
+- Organization 관리자에게는 병합 버튼 근처에 규칙을 우회해 병합하는 선택지가 보입니다. 긴급한 경우가 아니면 쓰지 않습니다 ([CONVENTIONS.md §4](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#4-병합-정책과-강제-수준)).
 
 ---
 
@@ -638,12 +643,12 @@ PR 전체에 대한 의견은 **Conversation** 탭 맨 아래 댓글 창에 씁�
 | Project 자동 추가 | Projects 워크플로 (Auto-add to project) | 저장소에 Issue·PR 생성 | Project에 카드 추가 | 필터 조건 상세 ❓ | ✅ |
 | 초기 Status | Projects 워크플로 (Item added to project) | 카드 추가 | Status=Backlog | | ✅ |
 | Issue Type | Issue 템플릿 | 웹에서 템플릿으로 생성 | Type 지정 | CLI 생성은 지정 안 됨 → AI가 지정 | ⚙️ |
-| Priority | AI 지침 | AI가 Issue를 만들 때 | P0/P1/P2 지정 후 조회 확인 | 사람이 정한 값 우선 | 규칙 반영, 실제 적용 전 |
+| Priority | AI 지침 | AI가 Issue를 만들 때 | P0/P1/P2 지정 후 조회 확인 | 사람이 정한 값 우선 | ✅ |
 | 영역 라벨 | GitHub Actions (`PR automation` / 영역 라벨 자동 부착) | PR opened·synchronize·reopened | 경로별 라벨, 해당 없으면 제거 | Fork·Bot PR 제외 | ✅ |
 | PR 담당자 | GitHub Actions (작성자를 담당자로 지정) | 담당자 없는 PR | 작성자를 담당자로 | 담당자가 있으면 건너뜀 | ✅ |
 | PR 리뷰어 | — | — | — | 직접 지정 | ❌ |
 | Draft PR | (위 Actions·CI가 같은 조건으로 실행) | Draft로 열기 | 라벨·담당자·CI 실행 | | ⚙️ |
-| Issue–PR 연결 | GitHub | `Closes #n`, Development 연결 | Linked pull requests 표시 | `Refs`는 종료 연결 아님 | ✅ (`Closes`) |
+| Issue–PR 연결 | GitHub | `Closes #n`, Development 연결 | Linked pull requests 표시 | `Refs`는 종료 연결이 아니고 Issue 상태도 바꾸지 않음 | ✅ |
 | Issue → In review | Projects 워크플로 (Pull request linked to issue) | PR이 Issue에 연결 | Issue Status=In review | PR 카드는 Backlog 그대로 → 🤖/🙋가 In review로 | ✅ |
 | Issue 자동 종료 | GitHub (closing keyword) | `Closes`가 있는 PR 병합 | Issue closed | | ✅ |
 | Done 전환 | Projects 워크플로 (Item closed, Pull request merged) | Issue 종료, PR 병합 | Status=Done | | ✅ |
@@ -664,8 +669,8 @@ PR 전체에 대한 의견은 **Conversation** 탭 맨 아래 댓글 창에 씁�
 | 체크 이름 | `빌드와 테스트` (워크플로 이름 `Backend CI`) |
 | 하는 일 | JDK 21 설치 → Gradle 캐시 → Wrapper jar 체크섬 검증 → `./gradlew build`(테스트 포함) |
 | 테스트 DB | GitHub 러너의 Docker로 Testcontainers `mysql:8.4`. 비밀값 없음 |
-| 실행 시간 | 약 1분 40초 (실측) |
-| 같은 PR에 새 Push | 이전 실행 취소, 새로 실행 |
+| 실행 시간 | 보통 1분 안팎 |
+| 같은 PR에 새 Push | 이전 실행 취소, 새로 실행. `main`도 같아서 연달아 병합하면 앞의 실행이 취소(cancelled)로 보일 수 있음 |
 
 **결과 확인**: PR Conversation 탭 아래 체크 목록 → `빌드와 테스트` 옆 **Details**. 실패하면 실패한 단계(빨간 ✕)를 펼쳐 로그를 보고, 테스트 실패면 실행 화면 아래 **Artifacts**의 `test-reports`를 받아 `index.html`을 엽니다.
 
@@ -772,13 +777,13 @@ PR #50의 리뷰 의견 1, 3번을 반영하고 테스트 후 Push해줘. 각 �
 
 ## 11. 실제 개발 업무 예시
 
-> **가상 사례**입니다. Issue #42, PR #50 같은 번호는 예시이며 실제로 만들지 않았습니다. 사례 속 Entity·테이블은 Entity 방식(미결정 10-11)과 C의 마이그레이션이 정해진 뒤의 상황을 가정합니다.
+> **가상 사례**입니다. Issue #42, PR #50 같은 번호는 예시이며 실제로 만들지 않았습니다. 실제 진행 상황과 다를 수 있습니다.
 
 B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#6-개인-학습-기획서-65-66-67) `POST /api/learning/questions/{questionId}/attempts`(P0)를 구현합니다.
 
 | # | 단계 | 화면 / 위치 | AI 요청 예시 | 자동 처리 | 🙋 확인할 것 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 명세 확인 | `docs/API_SPEC.md §6`, `ERD.md §5` | "답안 제출 API 명세와 관련 제약을 요약해줘" | | 201 응답 필드, 409 `ATTEMPT_IN_PROGRESS`, `first_flag`·`open_flag` 고유 제약 |
+| 1 | 명세 확인 | `docs/API_SPEC.md §6`, `ERD.md §5` | "답안 제출 API 명세와 관련 제약을 요약해줘" | | 201 응답 필드, 400 `ATTEMPT_IN_PROGRESS`, `first_flag`·`open_flag` 고유 제약 |
 | 2 | Issue 생성 | Claude Code | [6-6](#6-6-ai에게-issue-생성-맡기기)의 프롬프트 | | 범위·완료 조건이 요청과 같은지 |
 | 3 | Type·Priority 등 | Issue #42 오른쪽 사이드바 | | Project 추가, Backlog | Type=Feature, 담당=나, Priority=P0(API 명세 §1 P0), 라벨 없음 |
 | 4 | Projects 확인 | My items / Issues View | | | 카드가 Backlog에 있음 |
@@ -812,6 +817,7 @@ B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob
 | Merge Conflict | 같은 파일을 다른 PR이 먼저 바꿈 | `git merge origin/main` 후 해결 (7-3), 다른 역할 코드는 담당자와 협의 |
 | `docker compose up` 실패 | Docker Desktop 꺼짐, `.env` 값 누락 | Docker 실행, `.env`의 `DB_USERNAME`·`DB_PASSWORD`·`MYSQL_ROOT_PASSWORD` 확인 |
 | 테스트가 Docker 오류로 실패 | Testcontainers가 Docker를 못 찾음 | Docker Desktop 실행 후 재시도 |
+| 앱이 시작하다 꺼지고 로그에 `JWT_SECRET`, `jwt.secret`, `WeakKeyException`이 보임 | `.env`의 `JWT_SECRET`이 없거나 32바이트보다 짧음 | `openssl rand -base64 48` 값을 `.env`에 넣고 다시 실행 (4-1) |
 | 앱 시작 시 `DB_URL` 등 placeholder를 못 찾음 | `.env` 없음, 프로필이 local 아님, 작업 디렉터리 다름 | `.env` 확인, IntelliJ Active profiles=`local`, Working directory=저장소 루트 |
 | `Port 8080 was already in use` | 다른 프로그램 | 4-6 |
 | 다른 역할의 코드를 고쳐야 할 것 같음 | | 고치지 말고 그 담당자의 Issue에 댓글, 또는 새 Issue 제안 |
@@ -835,10 +841,10 @@ B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob
 - [ ] `gh repo clone recall-dev-team/recall-learning`
 - [ ] `git config user.email`이 noreply 주소
 - [ ] `java -version` 21, `docker info` 정상
-- [ ] `.env` 작성 (DB 값 3개)
+- [ ] `.env` 작성 (DB 값 3개와 `JWT_SECRET`)
 - [ ] `docker compose up -d --wait` → healthy
 - [ ] `./gradlew bootRun` → `curl -i localhost:8080/`이 401
-- [ ] `./gradlew build` 성공 (테스트 4개)
+- [ ] `./gradlew build` 성공 (`BUILD SUCCESSFUL`)
 
 **이해했는지**
 
@@ -854,15 +860,14 @@ B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob
 
 ## 부록: 아직 정해지지 않은 것
 
-개발 전에 팀이 정해야 하는 것들입니다. 결정되면 저장소 문서가 갱신되고 이 부록도 고칩니다. 전체 목록: [API_SPEC.md §10·§11](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#10-정할-것)
+목록은 저장소 문서에서 관리합니다. 결정될 때마다 바뀌므로 여기에 옮겨 적지 않습니다. 작업에 필요한 항목이 미결정이면 혼자 정하지 말고 Issue에서 협의합니다.
 
-| 항목 | 영향 |
+| 무엇이 미결정인지 | 보는 곳 |
 | --- | --- |
-| Entity 방식 (10-11) | 정해지기 전에는 Entity를 만들지 않음 |
-| `global`의 `BaseEntity`·`JpaAuditingConfig`·`SecurityConfig` 담당 | 모든 Entity와 API 테스트 |
-| 도메인 간 계약 이름 ([제안]), 11-3·11-9 | A·B·C 사이 인터페이스 |
-| 인증 10-1·10-2·10-9·10-10, 11-2 | 로그인, 토큰, 프론트 연결 |
-| [초기 설정안] 확인: Boot 버전, Lombok, 환경 변수 이름, JWT 라이브러리, API 문서화 도구 | 빌드·의존성 |
-| Flyway 버전 번호 규칙 | 세 명이 동시에 마이그레이션 추가 |
-| 관리자 우회 사용 원칙, 리뷰 응답 시간 | 협업 운영 |
-| Start/Target date 입력 위치, Organization Priority 설명 문구 | Projects 운영 |
+| API와 서비스 동작 | [API_SPEC.md §10 정할 것](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#10-정할-것) |
+| 명세의 누락·불일치 | [API_SPEC.md §11 확인 사항](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#11-문서-정리-중-발견한-확인-사항) |
+| 버전, 라이브러리, 도구 (**[초기 설정안]** 표시) | [DEVELOPMENT_SETUP.md §2~§3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#2-결정-상태-요약) |
+
+이미 정해진 것 중 자주 찾는 내용: [Entity 방식](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#5-entity-방식) · [도메인 간 계약](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#6-의존-방향과-도메인-간-계약) · [역할별 담당](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#3-역할별-소유-데이터) · [토큰](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#02-토큰) · [마이그레이션 번호 규칙](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#65-flyway-마이그레이션)
+
+Projects 운영에서 아직 정하지 않은 것: Start/Target date를 어느 필드에 입력할지(5-2), Organization Priority 옵션 설명 문구(5-4).
