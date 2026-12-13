@@ -1,707 +1,390 @@
 # 팀원 온보딩 및 GitHub 협업 가이드
 
-> 처음이라면 [Quick Start](Quick-Start)부터 따라 하고, 막히거나 이유가 궁금할 때 이 문서를 찾아보세요.
+> 처음이라면 [Quick Start](Quick-Start)부터 따라 하고, 막히거나 화면 사용법이 궁금할 때 이 문서를 찾아보세요.
 
-팀의 작업 흐름과 GitHub 화면 사용법을 안내합니다. 규칙과 실행 방법은 아래 저장소 문서에서 관리하며, 내용이 서로 다르면 저장소 문서를 따릅니다.
+이 문서는 GitHub 화면과 AI 도구를 쓰는 방법을 안내합니다. 규칙은 저장소 문서에 있고, 내용이 다르면 저장소 문서를 따릅니다.
 
 | 저장소 문서 | 내용 |
 | --- | --- |
-| [CONVENTIONS.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md) | 작업 흐름, 브랜치·커밋·PR 규칙, 라벨, 병합 정책, Projects |
-| [AGENTS.md](https://github.com/recall-dev-team/recall-learning/blob/main/AGENTS.md) | AI 도구가 따르는 공통 지침 (사람도 읽어 두기) |
-| [DEVELOPMENT_SETUP.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md) | 기술 스택, 환경 변수, 실행 방법, CI |
-| [API_SPEC.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md) · [ARCHITECTURE.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md) · [CODE_CONVENTIONS.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CODE_CONVENTIONS.md) · [ERD.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ERD.md) | 개발 명세 |
+| [README.md](https://github.com/recall-dev-team/recall-learning/blob/main/README.md) | 기술 스택, 역할별 담당, 로컬 실행 |
+| [CONVENTIONS.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md) | 협업 규칙(브랜치·커밋·PR, 병합, 라벨, Priority), 코드 규칙 |
+| [AGENTS.md](https://github.com/recall-dev-team/recall-learning/blob/main/AGENTS.md) | AI 도구가 따르는 지침 |
+| [API_SPEC.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md) · [DOMAIN_RULES.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DOMAIN_RULES.md) · [ERD.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ERD.md) | API 계약, 비즈니스 규칙, 엔티티 관계와 고유 제약 |
 
-**표기**: 🙋 사람이 하는 일 · 🤖 AI가 하는 일 · ⚡ 자동으로 되는 일
-
-**언제 읽나요**
-
-| 구분 | 읽을 곳 |
-| --- | --- |
-| 최초 한 번 | [03 개인별 개발 환경](#03-개인별-개발-환경-초기-설정), [04 로컬 실행](#04-로컬-애플리케이션-실행-방법), [13 첫날 체크리스트](#13-팀원-첫날-체크리스트) |
-| 매일 | [05 Projects View](#05-github-projects-상세-사용법), [10 AI 프롬프트](#10-3-바로-쓰는-프롬프트) 1·6·8·12 |
-| 작업할 때마다 | [02 협업 흐름](#02-전체-개발-협업-흐름), [06 Issue](#06-issue-사용법), [07 Branch](#07-branch-commit-push), [08 PR](#08-pull-request-및-코드-리뷰) |
-| 문제가 생겼을 때 | [12 문제 해결](#12-문제-해결-및-주의-사항) |
+표기: 🙋 사람이 하는 일 · 🤖 AI가 하는 일 · ⚡ 자동으로 되는 일
 
 ## 목차
 
-1. [프로젝트 및 협업 환경 소개](#01-프로젝트-및-협업-환경-소개)
-2. [전체 개발 협업 흐름](#02-전체-개발-협업-흐름)
-3. [개인별 개발 환경 초기 설정](#03-개인별-개발-환경-초기-설정)
-4. [로컬 애플리케이션 실행 방법](#04-로컬-애플리케이션-실행-방법)
-5. [GitHub Projects 상세 사용법](#05-github-projects-상세-사용법)
-6. [Issue 사용법](#06-issue-사용법)
-7. [Branch, Commit, Push](#07-branch-commit-push)
-8. [Pull Request 및 코드 리뷰](#08-pull-request-및-코드-리뷰)
-9. [GitHub 자동화 및 CI](#09-github-자동화-및-ci)
-10. [AI 개발 도구 사용법](#10-ai-개발-도구-사용법)
-11. [실제 개발 업무 예시](#11-실제-개발-업무-예시)
-12. [문제 해결 및 주의 사항](#12-문제-해결-및-주의-사항)
-13. [팀원 첫날 체크리스트](#13-팀원-첫날-체크리스트)
-14. [부록: 아직 정해지지 않은 것](#부록-아직-정해지지-않은-것)
+- [어디에서 무엇을 관리하나요](#어디에서-무엇을-관리하나요)
+- [작업 흐름](#작업-흐름)
+- [개발 환경 준비](#개발-환경-준비)
+- [GitHub Projects](#github-projects)
+- [Issue](#issue)
+- [브랜치와 충돌 해결](#브랜치와-충돌-해결)
+- [Pull Request와 코드 리뷰](#pull-request와-코드-리뷰)
+- [CI 결과 보기](#ci-결과-보기)
+- [AI 도구 사용법](#ai-도구-사용법)
+- [문제 해결](#문제-해결)
+- [첫날 체크리스트](#첫날-체크리스트)
 
 ---
 
-## 01. 프로젝트 및 협업 환경 소개
+## 어디에서 무엇을 관리하나요
 
-### 서비스와 일정
-
-| 항목 | 내용 |
-| --- | --- |
-| 서비스 | 복습과 스터디 모임을 연결하는 인출 학습 서비스 |
-| 개발 기간 | 2026.12.09 ~ 2026.12.17 (개발 착수 12/11) |
-| 팀 | 백엔드 개발자 3명 |
-| 목표 | API 명세의 P0 API를 구현하고 테스트로 검증 ([API_SPEC.md §1](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#1-전체-목록)) |
-
-### 역할과 담당 도메인
-
-역할은 A·B·C로 부릅니다. 누가 어느 역할인지는 Notion "팀원 및 역할 분담"에 있습니다.
-
-| 역할 | 패키지 | 소유 데이터 |
+| 공간 | 관리하는 것 | 공개 범위 |
 | --- | --- | --- |
-| A. 회원 및 문제집 | `user`, `problemset`, `global`의 공통 예외·`SecurityConfig`·JWT 필터 | 회원, 인증·인가, 문제집과 문제 |
-| B. 개인 학습 및 복습 | `learning` | 풀이 기록, 채점, 복습 상태 |
-| C. 스터디 및 모임 | `study`, `meeting`, Flyway 마이그레이션, `global`의 `BaseEntity`·`JpaAuditingConfig` | 스터디·구성원, 모임, 학습 범위, 안건·토론 결과 |
+| Notion | 서비스 기획, 회의록, 일정 | 팀 내부 |
+| [저장소](https://github.com/recall-dev-team/recall-learning) | 소스 코드, 명세(`docs/`), 협업 규칙, AI 지침 | 공개 |
+| [Issues](https://github.com/recall-dev-team/recall-learning/issues) | 작업의 목적·범위·완료 조건, 논의와 결정 | 공개 |
+| [Pull requests](https://github.com/recall-dev-team/recall-learning/pulls) | 코드 변경, 리뷰, 검증 결과 | 공개 |
+| [Projects](https://github.com/orgs/recall-dev-team/projects/1) | 작업 상태, 담당자, 우선순위, 일정 | 팀 내부 |
+| Wiki | 이 가이드 같은 사용법 안내 | 공개 |
 
-다른 역할의 패키지는 고치지 않습니다. 필요한 기능은 상대 도메인의 **계약**(application 계층의 `*Reader`·`*Writer`)으로 요청합니다 ([ARCHITECTURE.md §6](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#6-의존-방향과-도메인-간-계약)).
+역할별 담당 패키지와 GitHub 아이디는 [README의 담당](https://github.com/recall-dev-team/recall-learning/blob/main/README.md#담당)에 있습니다. 다른 담당자의 패키지는 고치지 않고, 필요한 기능은 그 도메인의 계약으로 요청합니다([도메인 간 계약](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#도메인-간-계약)).
 
-### 기술 스택
-
-Java 21 · Spring Boot 4.1.2 · Gradle 9.9.3 (Kotlin DSL) · Spring Data JPA · MySQL 8.4 · Flyway · Spring Security (OAuth 2.0 + JWT) · JUnit · Testcontainers · GitHub Actions. 프론트엔드는 React(아직 코드 없음). 상세: [DEVELOPMENT_SETUP.md §1](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#1-기술-스택)
-
-### 어디에서 무엇을 관리하나요
-
-같은 정보를 두 곳에 적지 않습니다. 아래 표의 위치가 그 정보의 정본입니다.
-
-| 공간 | 관리하는 것 | 공개 범위 | 링크 |
-| --- | --- | --- | --- |
-| Notion | 서비스 기획, 회의록, 의사결정, 팀원과 역할, 일정 | 팀 내부 | (Notion 공유 페이지) |
-| GitHub Repository | 확정된 개발 명세(`docs/`), 소스 코드, 협업 규칙, AI 지침 | **공개** | [recall-learning](https://github.com/recall-dev-team/recall-learning) |
-| GitHub Wiki | 이 온보딩 가이드처럼 설명·안내 문서 | 공개 | [Wiki](https://github.com/recall-dev-team/recall-learning/wiki) |
-| Issues | 작업 단위: 목적, 범위, 완료 조건, 논의 댓글 | 공개 | [Issues](https://github.com/recall-dev-team/recall-learning/issues) |
-| Projects | 작업 상태, 담당자, 우선순위, 일정 | 팀 내부 (비공개 Project) | [Recall Learning #1](https://github.com/orgs/recall-dev-team/projects/1) |
-| Pull Requests | 코드 변경, 리뷰, 검증 결과 | 공개 | [Pull requests](https://github.com/recall-dev-team/recall-learning/pulls) |
-| Actions | CI(빌드·테스트)와 PR 자동화 실행 기록 | 공개 | [Actions](https://github.com/recall-dev-team/recall-learning/actions) |
-
-> ⚠️ 저장소, Issue, PR, Wiki는 **누구나 볼 수 있습니다.** Notion 원문, 회의록 원문, 회의에서 누가 무슨 말을 했는지, 개인 연락처, 비밀번호·토큰은 적지 않습니다. 회의에서 정한 내용은 무엇을 정했는지, 기술적인 이유, 결정한 역할(A/B/C)만 요약해 Issue·PR에 적을 수 있습니다 ([CONVENTIONS.md §7](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#7-민감정보)).
+> ⚠️ 저장소, Issue, PR, Wiki는 누구나 볼 수 있습니다. 비밀번호·토큰, 개인 연락처, Notion 원문, 회의에서 누가 무슨 말을 했는지는 적지 않습니다([민감정보](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#민감정보)).
 
 ---
 
-## 02. 전체 개발 협업 흐름
+## 작업 흐름
 
-모든 코드 변경은 **Issue → 브랜치 → PR → 리뷰 → Squash merge**를 거칩니다. `main`에 직접 Push할 수 없습니다.
+모든 작업은 **Issue → 브랜치 → PR → 리뷰 → Squash merge**를 거칩니다. `main`에 직접 Push할 수 없습니다. 규칙: [작업 흐름](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#작업-흐름), [병합](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합)
 
-```mermaid
-flowchart TD
-    A[팀 요구사항 · 공식 명세<br/>Notion, docs/] --> B[Issue 생성<br/>🙋 요청 · 🤖 작성]
-    B --> C[Projects 자동 등록<br/>⚡ Status=Backlog]
-    C --> D[작업 계획<br/>🙋 Priority·담당 확인, Ready]
-    D --> E[개발 착수<br/>🙋/🤖 Status=In progress]
-    E --> F[작업 브랜치 생성<br/>feat/12-...]
-    F --> G[구현 · 테스트<br/>🤖 구현 · 🙋 검토]
-    G --> H[Commit · Push]
-    H --> I[PR 생성<br/>🤖 본문 · ⚡ 라벨 · 담당자]
-    I --> J{CI · 팀원 리뷰}
-    J -- 실패 또는 수정 요청 --> K[리뷰 의견 반영<br/>🤖 수정 · 🙋 판단]
-    K --> H
-    J -- CI 통과 + 승인 1명 --> L[Squash merge<br/>🙋 사람만]
-    L --> M[⚡ Issue 종료 · Done<br/>⚡ 브랜치 삭제]
-```
-
-### 단계별로 누가 무엇을 하나요
-
-| 단계 | 🙋 사람 | 🤖 AI (요청받았을 때) | ⚡ GitHub 자동 |
+| 단계 | 🙋 사람 | 🤖 AI (요청받았을 때) | ⚡ 자동 |
 | --- | --- | --- | --- |
-| 1. 요구사항 확인 | 명세·회의 결정 확인, 할 일 결정 | 명세에서 관련 API·규칙 찾기 | |
-| 2. Issue 생성 | 할 일과 완료 조건 요청, 결과 확인 | 중복 확인, 템플릿 형식 작성, Issue Type·담당자·Priority 지정 | |
-| 3. Projects 등록 | Priority·일정 확인, 필요하면 Ready로 | | Issue를 Project에 추가하고 Status=Backlog |
-| 4. 개발 착수 | 착수 결정 | Status를 In progress로 | |
-| 5. 브랜치 | | `<type>/<이슈번호>-<설명>` 브랜치 생성 | |
-| 6. 구현·테스트 | 설계 판단, 결과 검토, 책임 | 코드 작성, 테스트 실행, 결과 기록 | |
-| 7. Commit·Push | | 규칙에 맞게 커밋, 작업 브랜치에 Push | |
-| 8. PR 생성 | "고민한 점" 확인·수정, 체크리스트 체크, 리뷰어 지정 | 템플릿 작성, `Closes`/`Refs` 판단, PR 카드를 In review로 | 영역 라벨, 작성자를 담당자로, PR을 Project에 추가, 연결된 Issue를 In review로 |
-| 9. CI·리뷰 | 리뷰·승인 | 독립 코드 리뷰와 근거 있는 댓글 (요청 시) | Backend CI 실행 |
-| 10. 리뷰 반영 | 반영 여부 판단 | 수정, 재검증, Push, 답글 | 새 Push 시 기존 승인 무효화 |
-| 11. 병합 | **승인과 Squash merge** | 하지 않음 | 조건(승인·CI·대화 해결) 미충족 시 병합 차단 |
-| 12. 마무리 | Done 확인 | | Issue 종료, Issue·PR Done, 브랜치 삭제, main CI 실행 |
+| Issue 만들기 | 할 일과 완료 조건 요청, 등록된 범위 확인 | 중복 확인, 템플릿 형식으로 작성, Type·담당자·Priority 지정 후 **멈춤** | Project에 추가, Status=Backlog |
+| 착수 | 범위를 확인하고 진행 요청 | Status를 In progress로, 브랜치 생성 | |
+| 구현·테스트 | 설계 판단, 결과 검토 | 코드 작성, 테스트 실행 후 **커밋 전에 멈춤** | |
+| 커밋·PR | 변경 내용 확인 후 진행 요청, "고민한 점" 확인, 체크리스트 체크, 리뷰어 지정 | 커밋·Push, PR 본문 작성, PR 카드를 In review로 | 영역 라벨, 작성자를 담당자로, 연결된 Issue를 In review로, CI 실행 |
+| 리뷰 | 리뷰, 승인 | 근거 있는 리뷰 의견 (요청 시) | 새 Push 시 기존 승인 무효화 |
+| 병합 | **Squash merge** | 하지 않음 | 조건 미충족 시 병합 차단 |
+| 마무리 | Done 확인 | | Issue 종료(`Closes`일 때), Done 이동, 브랜치 삭제, `main` CI 실행 |
 
-### Issue, PR, Projects는 어떻게 이어지나요
-
-- **Issue ↔ PR**: PR 본문의 `Closes #12`(완료) 또는 `Refs #12`(부분 구현)로 연결합니다. `Closes`로 연결된 PR이 병합되면 Issue가 자동으로 닫힙니다.
-- **Issue·PR ↔ Projects**: 둘 다 같은 Project에 **각각 한 장의 카드**로 등록됩니다. View가 `is:issue`, `is:pr`로 나눠 보여 줍니다.
-- **PR ↔ Issue 상태**: PR이 Issue에 연결되면 Issue 카드가 자동으로 In review로 갑니다. PR 카드 자체는 Backlog로 들어오므로 In review로 옮겨 줍니다(AI가 PR 생성 후 처리).
-- Issue의 **Development** 영역에 연결된 PR이 보이고, Project의 **Linked pull requests** 필드에도 같은 정보가 나옵니다.
+- `Closes #12`(완료 조건 모두 충족) 또는 `Refs #12`(일부)로 PR과 Issue를 잇습니다. `Refs`만 쓴 PR은 Issue를 In review로 옮기지 않으므로 직접 옮깁니다.
+- Issue와 PR은 같은 Project에 각각 한 장의 카드로 등록됩니다.
 
 ---
 
-## 03. 개인별 개발 환경 초기 설정
+## 개발 환경 준비
 
-이미 설치·설정한 항목은 건너뜁니다. 각 단계 끝의 "확인" 명령이 통과하면 다음으로 넘어가세요.
+이미 해 둔 항목은 건너뜁니다. 로컬 실행 명령은 [README의 로컬 실행](https://github.com/recall-dev-team/recall-learning/blob/main/README.md#로컬-실행)을 따릅니다.
 
-> **알아 둘 것**
-> - GitHub CLI 인증과 Project 쓰기 권한은 **각자** 설정합니다. 다른 사람의 토큰·인증 정보를 공유하지 않습니다.
-> - Organization 멤버인 것과 CLI 토큰의 권한(scope)은 **별개**입니다. 웹에서 보이는데 CLI에서 안 되면 scope 문제입니다.
-> - 로컬 LLM과 AI 도구는 팀원끼리 통일하지 않습니다. 각자 편한 도구를 쓰되 [AGENTS.md](https://github.com/recall-dev-team/recall-learning/blob/main/AGENTS.md)를 따릅니다.
-> - 공개 저장소이므로 커밋에 개인 이메일이 남지 않게 noreply 이메일을 씁니다 (3-4).
+### Git과 GitHub
 
-### 3-1. Git
+1. Git 설치: Windows `winget install --id Git.Git -e`, macOS `xcode-select --install`. Windows에서는 Git Bash를 쓰면 README의 명령을 그대로 쓸 수 있습니다.
+2. [recall-dev-team](https://github.com/recall-dev-team) 초대를 수락합니다. [저장소](https://github.com/recall-dev-team/recall-learning)와 [Project](https://github.com/orgs/recall-dev-team/projects/1)가 열리면 됩니다.
 
-| OS | 설치 | 확인 |
-| --- | --- | --- |
-| Windows | `winget install --id Git.Git -e` 또는 [git-scm.com](https://git-scm.com) | `git --version` |
-| macOS | `xcode-select --install` 또는 `brew install git` | `git --version` |
+### GitHub CLI (`gh`)
 
-Windows에서는 설치 후 **Git Bash**를 쓰면 문서의 명령(`./gradlew`, `cp`)을 그대로 쓸 수 있습니다.
-
-### 3-2. GitHub 계정과 Organization
-
-1. GitHub에 로그인하고 [recall-dev-team](https://github.com/recall-dev-team) 초대를 수락합니다 (메일 또는 Organization 페이지 상단 배너).
-2. 확인: [저장소](https://github.com/recall-dev-team/recall-learning)와 [Project](https://github.com/orgs/recall-dev-team/projects/1)가 열리면 됩니다. Project는 비공개라 멤버만 보입니다.
-
-### 3-3. GitHub CLI (`gh`)
-
-| OS | 설치 |
-| --- | --- |
-| Windows | `winget install --id GitHub.cli -e` |
-| macOS | `brew install gh` |
+설치: Windows `winget install --id GitHub.cli -e`, macOS `brew install gh`
 
 ```bash
 gh auth login                # GitHub.com → HTTPS → Login with a web browser
-gh auth refresh -s project   # Projects를 읽고 쓰는 권한 추가 (필수)
-gh auth status               # 확인
+gh auth refresh -s project   # Projects를 읽고 쓰는 권한
+gh auth status               # Token scopes에 'project'가 있으면 됨
+gh project view 1 --owner recall-dev-team
 ```
 
-`gh auth status` 결과에 다음이 보여야 합니다.
+- 인증은 각자 합니다. 토큰을 공유하지 않습니다.
+- 웹에서는 Project가 보이는데 CLI에서 안 되면 `project` 권한이 빠진 것입니다. 권한이 있는데 Status를 바꾸지 못하면 Project 관리자에게 **Settings → Manage access** 확인을 요청합니다.
+- Windows에서 설치 직후 `gh: command not found`가 나오면 터미널·IntelliJ·Claude Code를 모두 닫았다가 다시 엽니다. 그래도 안 되면 Git Bash에서 `export PATH="$PATH:/c/Program Files/GitHub CLI"`.
 
-```
-✓ Logged in to github.com account <내 계정>
-- Token scopes: 'gist', 'project', 'read:org', 'repo'
-```
-
-`project`가 없으면 Projects 조회·수정(Status 변경 등)이 실패합니다. 그 이상의 권한(`admin:org` 등)은 추가하지 않습니다.
-
-**Project 권한 확인**
-
-```bash
-gh project view 1 --owner recall-dev-team                  # 읽기: 제목과 필드가 나오면 OK
-gh project item-list 1 --owner recall-dev-team --limit 5
-```
-
-쓰기 권한은 **CLI scope(`project`)** 와 **Project 자체의 접근 권한** 두 가지가 모두 있어야 합니다. Project 접근 권한은 Project 화면 오른쪽 위 **⋯ → Settings → Manage access**에서 관리자가 정합니다. Status 변경이 실패하면 관리자에게 Manage access 확인을 요청하세요.
-
-**PATH 문제 (Windows)**: 설치 직후 `gh: command not found`가 나오면
-
-1. 터미널·IntelliJ·Claude Code를 **완전히 종료했다가** 다시 엽니다 (설치가 PATH를 바꾸지만 이미 열린 프로그램은 모름).
-2. 그래도 안 되면 Git Bash에서 임시로:
-   ```bash
-   export PATH="$PATH:/c/Program Files/GitHub CLI"
-   ```
-3. 설치 위치 확인: PowerShell에서 `Get-Command gh`, 또는 `C:\Program Files\GitHub CLI\gh.exe`가 있는지 확인.
-
-### 3-4. 저장소 Clone과 Git 사용자 정보
+### 저장소와 커밋 이메일
 
 ```bash
 gh repo clone recall-dev-team/recall-learning
 cd recall-learning
+git config user.email "숫자+아이디@users.noreply.github.com"
 ```
 
-커밋 작성자에 개인 이메일이 남지 않도록 **noreply 이메일**을 씁니다.
+공개 저장소라 커밋에 개인 이메일이 남지 않게 noreply 주소를 씁니다. 주소는 GitHub **Settings → Emails**에서 **Keep my email addresses private**를 켜면 보입니다. 같은 화면의 **Block command line pushes that expose my email**도 켜 두면 실수를 막을 수 있습니다.
 
-1. GitHub → 오른쪽 위 프로필 → **Settings → Emails**
-2. **Keep my email addresses private**를 켭니다. 아래에 `숫자+아이디@users.noreply.github.com` 형식의 주소가 보입니다.
-3. (권장) 같은 화면의 **Block command line pushes that expose my email**도 켭니다.
-4. 저장소에서 설정합니다:
-   ```bash
-   git config user.name "GitHub 아이디 또는 이름"
-   git config user.email "숫자+아이디@users.noreply.github.com"
-   git config user.email   # 확인
-   ```
-   모든 저장소에 쓰려면 `--global`을 붙입니다.
+### JDK, IntelliJ, Docker
 
-### 3-5. Java 21과 IntelliJ IDEA
+| 항목 | 방법 |
+| --- | --- |
+| JDK 21 | Temurin 21 등을 설치하거나 IntelliJ **Project Structure → SDK → Download JDK**. `java -version`이 21이면 됩니다 |
+| IntelliJ | **File → Open**으로 저장소 폴더를 엽니다. **Settings → Build Tools → Gradle → Gradle JVM**을 21로, **Annotation Processors → Enable annotation processing**을 켭니다 |
+| Docker Desktop | 로컬 MySQL과 테스트(Testcontainers)에 필요합니다. 테스트할 때도 켜 둡니다 |
 
-| 항목 | 방법 | 확인 |
-| --- | --- | --- |
-| JDK 21 | Temurin 21 등 설치, 또는 IntelliJ의 **Project Structure → SDK → Download JDK** | `java -version`이 21 |
-| 프로젝트 열기 | IntelliJ **File → Open** → 저장소 폴더(`build.gradle.kts`가 있는 곳) | 오른쪽 Gradle 창에 `recall-learning` |
-| Gradle JVM | **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JVM**을 21로 | Gradle 동기화 성공 |
-| Lombok | **Settings → Plugins**에서 Lombok 확인, **Build → Compiler → Annotation Processors → Enable annotation processing** 켜기 | |
+Gradle은 설치하지 않습니다. `./gradlew`가 맞는 버전을 받습니다.
 
-Gradle은 따로 설치하지 않습니다. 저장소의 `./gradlew`(Wrapper)가 9.9.3을 내려받습니다.
-
-### 3-6. Docker
-
-| OS | 설치 | 확인 |
-| --- | --- | --- |
-| Windows | Docker Desktop (WSL 2 사용) | `docker info`가 오류 없이 나옴 |
-| macOS | Docker Desktop (Apple Silicon·Intel 맞는 버전) | `docker info` |
-
-Docker는 로컬 MySQL과 **테스트(Testcontainers)** 둘 다에 필요합니다. 테스트를 돌릴 때도 Docker Desktop이 켜져 있어야 합니다.
-
-### 3-7. AI 도구 실행 위치
-
-- Claude Code, Codex 등은 **저장소 루트**(`recall-learning/`)에서 실행합니다. 그래야 `AGENTS.md`(공통 지침)와 `CLAUDE.md`(Claude Code용, AGENTS.md를 불러옴)를 읽습니다.
-- Claude Code는 저장소의 `.claude/settings.json`이 커밋 메시지의 AI 공동 작성자 표시·홍보 문구·세션 링크를 자동으로 끕니다. 다른 도구는 이 설정이 없으므로 같은 규칙을 직접 지킵니다 ([AGENTS.md §4](https://github.com/recall-dev-team/recall-learning/blob/main/AGENTS.md#브랜치와-커밋)).
-- 개인 설정은 `CLAUDE.local.md`, `.claude/settings.local.json`에 두며 Git이 무시합니다(`.gitignore`).
-
----
-
-## 04. 로컬 애플리케이션 실행 방법
-
-명령과 환경 변수는 저장소 문서에서 관리합니다. 아래 순서대로 링크를 따라가세요. 명령은 저장소 루트의 Git Bash 기준입니다.
-
-| 순서 | 할 일 | 보는 곳 |
-| --- | --- | --- |
-| 1 | `.env` 만들기 (최초 한 번) | [§6.1 처음 한 번](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#61-처음-한-번), 변수 설명은 [§5](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#5-환경-변수) |
-| 2 | 로컬 MySQL 실행·종료·초기화 | [§6.2 로컬 MySQL](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#62-로컬-mysql) |
-| 3 | 애플리케이션 실행, 개발용 로그인으로 토큰 받기 | [§6.3 애플리케이션](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#63-애플리케이션) |
-| 4 | 빌드와 테스트 | [§6.4 빌드와 테스트](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#64-빌드와-테스트) |
-| 5 | 테이블 추가·변경 | [§6.5 Flyway 마이그레이션](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#65-flyway-마이그레이션) |
-
-### 4-1. 막히기 쉬운 곳
-
-- `.env`의 `JWT_SECRET`이 비어 있거나 짧으면 **애플리케이션이 뜨지 않습니다.** 예전에 만든 `.env`라면 이 값이 있는지 확인하세요.
-- 토큰 없이 API를 부르면 `401`이 정상입니다.
-- 테스트는 **Docker만 켜져 있으면** 됩니다. 2번의 로컬 MySQL은 필요 없습니다.
-
-### 4-2. 포트 충돌
+### 포트 충돌
 
 | 증상 | 해결 |
 | --- | --- |
-| `Port 8080 was already in use` | 다른 프로그램이 8080 사용 중. 포트를 바꿔 실행하는 방법은 [§6.3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#63-애플리케이션) |
-| MySQL `3306` 충돌 | 로컬에 설치된 MySQL이 사용 중. `.env`에서 `DB_PORT=3307`, `DB_URL=jdbc:mysql://localhost:3307/recall`로 바꾸고 MySQL을 다시 실행 |
-| 누가 쓰는지 확인 | Windows: `netstat -ano \| findstr :8080` → PID로 작업 관리자 확인 / macOS: `lsof -i :8080` |
+| `Port 8080 was already in use` | `./gradlew bootRun --args='--server.port=18080'` |
+| MySQL `3306` 충돌 | `.env`에서 `DB_PORT=3307`, `DB_URL=jdbc:mysql://localhost:3307/recall`로 바꾸고 MySQL을 다시 실행 |
+| 누가 쓰는지 확인 | Windows `netstat -ano \| findstr :8080` → PID를 작업 관리자에서 확인 / macOS `lsof -i :8080` |
 
 ---
 
-## 05. GitHub Projects 상세 사용법
+## GitHub Projects
 
-[Recall Learning #1](https://github.com/orgs/recall-dev-team/projects/1)은 Issue와 PR을 모아 보는 **작업 보드**입니다. 모든 View는 **같은 카드들**을 다른 방식(필터·그룹·레이아웃)으로 보여 줍니다. 한 View에서 Status를 바꾸면 다른 View에도 바로 반영됩니다.
+[Recall Learning 보드](https://github.com/orgs/recall-dev-team/projects/1)는 Issue와 PR을 모아 보는 작업 보드입니다. 모든 View는 같은 카드를 다른 방식으로 보여 주므로, 한 View에서 Status를 바꾸면 다른 View에도 반영됩니다.
 
-### 5-1. 어떤 View를 보나요
+### 어떤 View를 보나요
 
-| View | 보이는 것 | 이럴 때 | 예시 |
-| --- | --- | --- | --- |
-| **My items** | 나에게 배정된 Issue·PR | 오늘 할 일 확인 | In progress인 내 Issue부터 이어서 하기 |
-| **Issues** | Status별 Issue (P0가 위) | 다음에 할 작업 고르기, 막힌 작업 찾기 | Ready 열 맨 위의 P0 카드를 In progress로 끌기 |
-| **Pull Requests** | Status별 PR | 리뷰할 PR 찾기, 내 PR 상태 확인 | In review 열에서 내가 리뷰어인 PR 열기 |
-| **Priority board** | 우선순위별 Issue·PR | P0가 다 끝나는지 점검 | P0 행의 Backlog 카드를 누가 할지 정하기 |
-| **Team items** | 전체 목록과 날짜 | 일정 점검, 날짜 입력 | Target date가 지난 In progress 항목 찾기 |
-| **Roadmap** | 시간 순서로 본 일정 | 일정이 겹치는지 확인 | 같은 주에 몰린 작업 찾기 |
-
-| 상황 | 주로 쓰는 View |
-| --- | --- |
-| 매일 개발 | My items → Issues |
-| 코드 리뷰 | Pull Requests |
-| 팀 회의 | Priority board, Team items, Roadmap |
-
-### 5-2. 필드
-
-| 필드 | 뜻 | 누가 / 언제 |
+| View | 보이는 것 | 이럴 때 |
 | --- | --- | --- |
-| **Status** | 진행 단계 (아래 5-3) | 자동 + 사람·AI |
-| **Assignees** | 담당자. Issue는 작업하는 사람, PR은 작성자 | Issue: 생성 시 🙋/🤖, PR: ⚡ 작성자 자동 |
-| **Priority** | P0/P1/P2 (아래 5-4). Issue에만 있고 PR에는 없음 | Issue 생성 시 🤖 판단 또는 🙋 지정 |
-| **Type** | Issue의 종류: Feature / Bug / Task (6-2) | 템플릿 또는 🤖 |
-| **Labels** | 영역(backend 등)과 상태(needs-discussion, blocked) | PR: ⚡ labeler, 그 외 🙋/🤖 |
-| **Start date / Target date** | 시작일·목표일. Team items·Roadmap에서 사용 | 🙋 필요할 때 |
-| **Linked pull requests** | 이 Issue에 연결된 PR | ⚡ (`Closes`/Development 연결) |
-| Size, Estimate, Effort, Milestone | 우리 팀은 쓰지 않음 | — |
+| My items | 나에게 배정된 Issue·PR | 오늘 할 일 확인 |
+| Issues | Status별 Issue (P0가 위) | 다음에 할 작업 고르기, 막힌 작업 찾기 |
+| Pull Requests | Status별 PR | 리뷰할 PR 찾기, 내 PR 상태 확인 |
+| Priority board | 우선순위별 Issue·PR | P0가 다 끝나는지 점검 |
+| Team items | 전체 목록과 날짜 | 일정 점검, 날짜 입력 |
+| Roadmap | 시간 순서로 본 일정 | 일정이 겹치는지 확인 |
 
-### 5-3. Status
+### Status
 
-| Status | 뜻 | 들어가는 시점 |
+| Status | 뜻 | 바뀌는 때 |
 | --- | --- | --- |
-| **Backlog** | 등록만 됨 | Issue·PR이 Project에 추가될 때 ⚡ |
-| **Ready** | 착수 가능 (범위·완료 조건·선행 작업 확인됨) | 🙋 계획 시 / 닫힌 Issue를 다시 열 때 ⚡ |
-| **In progress** | 작업 중 | 착수할 때 🙋/🤖 |
-| **In review** | PR 리뷰 중 | Issue: PR이 연결되면 ⚡ / PR 카드: PR 생성 후 🤖 또는 🙋 |
-| **Done** | 완료 | Issue가 닫히거나 PR이 병합될 때 ⚡ |
+| Backlog | 등록만 됨 | Project에 추가될 때 ⚡ |
+| Ready | 착수 가능 | 계획할 때 🙋, 닫힌 Issue를 다시 열 때 ⚡ |
+| In progress | 작업 중 | 착수할 때 🙋/🤖 |
+| In review | 리뷰 중 | Issue는 PR이 연결되면 ⚡, PR 카드는 PR을 만든 뒤 🙋/🤖 |
+| Done | 완료 | Issue가 닫히거나 PR이 병합될 때 ⚡ |
 
-> ⚠️ 닫힌 Issue를 다시 열면 자동화가 몇 초 뒤 **Ready로 바꿉니다.** 그 사이에 In progress로 바꾸면 덮어써질 수 있으니, 다시 연 뒤 잠시 기다렸다가 바꾸세요.
+> ⚠️ 닫힌 Issue를 다시 열면 몇 초 뒤 자동으로 Ready로 바뀝니다. 그 전에 In progress로 바꾸면 덮어써지니 잠시 기다렸다가 바꾸세요.
 
-### 5-4. Priority
+### Priority
 
-판단 기준의 정본은 [CONVENTIONS.md §6](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#6-github-projects)입니다.
+P0/P1/P2 기준은 [라벨과 Projects](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#라벨과-projects)에 있습니다. Priority는 Issue에만 있고 PR에는 없습니다. AI가 Issue를 만들 때 지정하고 근거를 보고하며, 사람이 정한 값이 우선입니다. Priority를 고를 때 화면에 나오는 설명이 CONVENTIONS와 다르면 CONVENTIONS를 따릅니다.
 
-| Priority | 기준 | 예 |
-| --- | --- | --- |
-| **P0** | MVP 필수 기능, 다른 작업이 기다리는 선행 작업 | API 명세 §1에서 P0인 API, 공통 오류 응답, 마이그레이션, 도메인 간 계약 |
-| **P1** | 중요하지만 핵심 개발 흐름을 막지 않는 작업 | API 명세 §1에서 P1인 API, 문서 보완 |
-| **P2** | 추가 기능, 개선 작업 | 리팩터링, 편의 기능 |
-
-- AI로 Issue를 만들면 AI가 MVP 범위·일정·선행 관계를 보고 지정하고 근거를 보고합니다. 요청에 Priority를 적으면 그 값이 우선입니다. 팀원이 정한 값은 AI가 바꾸지 않습니다.
-- Priority를 고를 때 화면에 나오는 설명이 위 표와 다르면 위 표를 따릅니다.
+Size, Estimate, Effort, Milestone 필드는 쓰지 않습니다.
 
 ---
 
-## 06. Issue 사용법
+## Issue
 
-### 6-1. 왜 Issue부터 만드나요
+### Issue Type과 템플릿
 
-- 작업의 **목적·범위·완료 조건**을 먼저 합의해 두면, 리뷰할 때 "무엇을 기준으로 볼지"가 생깁니다.
-- 브랜치·커밋·PR이 Issue 번호로 이어져서, 나중에 "이 코드는 왜 바뀌었나"를 추적할 수 있습니다.
-- Projects 보드에 자동으로 올라가 팀이 진행 상황을 봅니다.
+| Type | 템플릿 | 쓸 때 |
+| --- | --- | --- |
+| Feature | ✨ 기능 | 새 API·기능 |
+| Bug | 🐛 버그 | 기대와 다르게 동작 |
+| Task | 🔧 작업 | 리팩터링, 설정, 문서, 테스트 |
 
-### 6-2. Issue Type: Feature / Bug / Task
-
-작업 **종류**는 라벨이 아니라 Issue Type으로 구분합니다.
-
-| Type | 템플릿 | 쓸 때 | 필수 항목 |
-| --- | --- | --- | --- |
-| Feature | ✨ 기능 | 새 API·기능 | 배경/목적, 작업 범위, 완료 조건 (+ 제외 범위, 참고 자료) |
-| Bug | 🐛 버그 | 기대와 다르게 동작 | 현상, 재현 여부, 재현 방법, 기대 결과, 실행 환경 (+ 로그) |
-| Task | 🔧 작업 | 리팩터링, 설정, 문서, 테스트 | 작업 종류, 목적, 완료 조건 |
-
-- 빈 Issue는 만들 수 없습니다(템플릿 필수, `blank_issues_enabled: false`).
+- 템플릿 없이 빈 Issue는 만들 수 없습니다.
 - 웹에서 템플릿으로 만들면 Type이 자동으로 지정됩니다. CLI로 만들면 지정되지 않으므로 직접 정하거나 AI에게 맡깁니다.
+- 라벨은 PR에만 자동으로 붙습니다. Issue에는 필요할 때 `needs-discussion`, `blocked`만 붙입니다.
 
-### 6-3. 라벨
+### 잘 쓴 Issue
 
-라벨은 **영역**과 **상태**만 나타냅니다. 정본: [CONVENTIONS.md §5](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#5-issue-type과-라벨)
+- 제목: 접두사 없이 할 일. `답안 제출 API 구현` (O) / `[feat] 답안 제출` (X)
+- 범위: 할 것과 하지 않을 것(다른 담당 영역, 후속 작업)
+- 완료 조건: 확인할 수 있는 문장. `같은 문제를 채점 전에 다시 제출하면 400 응답` (O) / `잘 동작함` (X)
 
-| 라벨 | 뜻 | 붙이는 주체 |
-| --- | --- | --- |
-| `backend` | `src/main/**`, Gradle 파일 변경 | ⚡ PR labeler |
-| `frontend` | `frontend/**` 변경 | ⚡ PR labeler |
-| `test` | `src/test/**` 변경 | ⚡ PR labeler |
-| `docs` | `docs/**`, `*.md` 변경 | ⚡ PR labeler |
-| `infra` | `.github/**`, `.claude/**`, `scripts/**`, Compose·Dockerfile 변경 | ⚡ PR labeler |
-| `needs-discussion` | 팀 논의 필요 (협업 규칙·빌드·의존성·API 계약 등 변경 포함) | 🙋/🤖 |
-| `blocked` | 다른 작업 때문에 진행 불가 | 🙋/🤖 |
+### 만든 뒤
 
-저장소에는 GitHub 기본 라벨(`documentation`, `enhancement`, `question`, `good first issue` 등)도 남아 있지만 팀 규칙에서는 쓰지 않습니다. 영역 라벨은 **PR에만** 자동으로 붙습니다(Issue에는 붙지 않음).
-
-### 6-4. 잘 쓴 Issue
-
-- **제목**: 접두사 없이 할 일. `답안 제출 API 구현` (O) / `[feat] 답안 제출` (X)
-- **목적**: 왜 필요한지 한두 문장 + 명세 위치(`API_SPEC.md §6`).
-- **범위**: 할 것과 **하지 않을 것**(다른 역할 영역, 후속 작업).
-- **완료 조건**: 확인할 수 있는 문장 체크리스트. `400 ATTEMPT_IN_PROGRESS 응답 테스트 통과` (O) / `잘 동작함` (X)
-- **담당자·Priority**: 담당자는 작업할 사람. Priority는 5-4 기준.
-
-### 6-5. 생성 후 흐름
-
-1. Project에 자동 등록, Status=Backlog
-2. 착수할 때 Status를 **In progress**로 (보드에서 카드를 끌거나, AI에게 "착수해줘")
-3. 다른 팀원 Issue 보기: Issues 탭에서 `is:open assignee:아이디`, 또는 Project의 Issues View
-4. 질문·협의는 **그 Issue의 댓글**로 남깁니다. 메신저에서 정한 것도 결론은 Issue에 적어야 기록이 남습니다. 상대를 부를 때 `@아이디`.
-
-### 6-6. AI에게 Issue 생성 맡기기
-
-```
-학습 도메인 답안 제출 API(POST /api/learning/questions/{questionId}/attempts) Issue를 만들어줘.
-담당은 나. 완료 조건: 201 응답, 채점 전 재제출 400 ATTEMPT_IN_PROGRESS, 동시 제출 시 첫 풀이 1개, 테스트 통과.
-범위나 완료 조건이 애매해서 결과가 달라지는 부분만 질문해.
-```
-
-AI가 하는 일: 중복 Issue 검색 → 템플릿 형식으로 작성 → Type·담당자·Priority 지정 → 링크와 Priority 근거 보고. 결과의 범위·완료 조건이 요청과 맞는지는 사람이 확인합니다.
+1. 범위와 완료 조건이 요청과 맞는지 확인합니다.
+2. 착수할 때 Status를 In progress로 바꿉니다(보드에서 카드를 끌거나 AI에게 요청).
+3. 질문과 결정은 그 Issue의 댓글로 남깁니다. 메신저에서 정한 것도 결론은 Issue에 적습니다. 상대를 부를 때 `@아이디`.
 
 ---
 
-## 07. Branch, Commit, Push
+## 브랜치와 충돌 해결
 
-브랜치·커밋·PR 제목 형식과 명령 예시는 [CONVENTIONS.md §2](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#2-브랜치와-커밋)에 있습니다. `main`에 직접 Push하지 않고, 강제 Push와 이력 재작성도 하지 않습니다([§4](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#4-병합-정책과-강제-수준)).
+브랜치·커밋·PR 제목 형식은 [브랜치, 커밋, PR](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#브랜치-커밋-pr)에 있습니다. 새 작업은 최신 `main`에서 브랜치를 만들어 시작합니다. 공통 변경 PR은 병합 전에 최신 `main`을 반영합니다([병합](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합)).
 
-- 새 작업은 최신 `main`에서 브랜치를 만들어 시작합니다.
-- 공통 코드·API 계약·DB 스키마를 바꾸는 PR은 병합 전에 최신 `main`을 반영합니다. 대상과 방법: [병합 전후 확인](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합-전후-확인)
-- 형식을 외우지 않아도 됩니다. "이슈 #42 작업 브랜치 만들고 착수해줘", "main 최신 반영해줘"처럼 AI에게 요청하고 결과(브랜치 이름, 커밋 메시지)를 확인하세요.
+충돌(Merge Conflict)이 났을 때:
 
-### 7-1. 충돌(Merge Conflict)이 났을 때
-
-1. `git fetch origin` → `git merge origin/main`
+1. `git fetch origin` → `git merge origin/main` (rebase와 강제 Push는 하지 않습니다)
 2. 충돌 파일의 `<<<<<<<`~`>>>>>>>` 구간에서 남길 내용을 고릅니다. AI에게 "충돌 원인과 양쪽 변경 의도를 설명해줘"라고 먼저 요청하면 판단이 쉬워집니다.
-3. 다른 역할의 코드가 충돌하면 임의로 고르지 말고 그 담당자에게 묻습니다.
-4. 테스트를 돌린 뒤 `git add` → `git commit` → Push.
+3. 다른 담당자의 코드가 충돌하면 임의로 고르지 말고 그 담당자에게 묻습니다.
+4. 테스트를 돌린 뒤 `git add` → `git commit` → Push
 
 ---
 
-## 08. Pull Request 및 코드 리뷰
+## Pull Request와 코드 리뷰
 
-### 8-1. PR의 목적
+PR 작성 규칙은 [PR과 리뷰](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#pr과-리뷰)에 있습니다.
 
-PR은 "이 변경을 `main`에 넣어도 되는가"를 **다른 사람이 확인하는 자리**입니다. 리뷰어는 Issue의 완료 조건, 명세, 테스트 결과를 기준으로 봅니다. 승인 1명과 CI 통과 없이는 병합 버튼이 막혀 있습니다.
-
-### 8-2. PR 템플릿 작성법
+### PR 템플릿
 
 | 항목 | 누가 | 쓰는 법 |
 | --- | --- | --- |
-| 관련 이슈 | 🤖 초안, 🙋 확인 | 완료 조건 전부 → `Closes #42`, 일부 → `Refs #42` |
+| 관련 이슈 | 🤖 초안, 🙋 확인 | 완료 조건을 모두 충족하면 `Closes #42`, 일부면 `Refs #42` |
 | 변경 사항 | 🤖 초안, 🙋 확인 | 실제 diff에 있는 것만 |
-| 왜 이렇게 했나요 / 고민한 점 | 🤖 초안, **🙋 반드시 읽고 수정** | 고려한 선택지와 근거. 본인이 설명할 수 있어야 함. AI의 제안과 사람의 결정을 구분해서 적음 ([CONVENTIONS.md §8 기록](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#8-기록)) |
-| 테스트 방법 및 실행 결과 | 🤖 초안, 🙋 확인 | 실제 실행한 명령과 결과. 안 한 것은 "미실행 + 이유" |
-| 리뷰어에게 | 🙋 (선택) | 특히 봐 줬으면 하는 곳, 질문 |
-| 체크리스트 | **🙋만** | AI는 체크하지 않음 |
+| 왜 이렇게 했나요 / 고민한 점 | 🤖 초안, 🙋 반드시 읽고 수정 | 고려한 선택지와 이유. AI의 제안과 사람의 결정을 구분 |
+| 테스트 방법 및 실행 결과 | 🤖 초안, 🙋 확인 | 실행한 명령과 결과. 안 한 것은 이유와 함께 |
+| 리뷰어에게 | 🙋 (선택) | 특히 봐 줬으면 하는 곳 |
+| 체크리스트 | 🙋만 | AI는 체크하지 않음 |
 
-### 8-3. Draft PR과 Ready for review
+### Draft PR
 
-- 아직 리뷰받을 단계가 아니면 **Create draft pull request**(초록 버튼 옆 ▼)로 엽니다. 중간 결과 공유·CI 확인용입니다.
-- 준비되면 PR 화면 아래의 **Ready for review**를 누릅니다.
-- Draft에서도 CI와 라벨·담당자 자동 지정이 실행됩니다.
+아직 리뷰받을 단계가 아니면 **Create draft pull request**(초록 버튼 옆 ▼)로 엽니다. Draft에서도 CI와 라벨·담당자 지정이 실행됩니다. 준비되면 **Ready for review**를 누릅니다.
 
-### 8-4. `Refs`와 `Closes`
+부분 구현 PR은 병합 전에 PR 오른쪽 **Development**에 Issue가 연결돼 있지 않은지 확인합니다. 연결돼 있으면 병합 때 Issue가 닫힙니다.
 
-| 키워드 | 병합하면 | 쓸 때 |
-| --- | --- | --- |
-| `Closes #42` | Issue #42가 자동으로 닫히고 Done | 완료 조건을 **모두** 충족 |
-| `Refs #42` | Issue는 열린 채 유지 | 일부만 구현 (후속 PR이 있음) |
+### 리뷰어 지정과 리뷰 요청 찾기
 
-부분 구현 PR은 병합 전에 PR 오른쪽 **Development**에 Issue가 연결돼 있지 않은지 확인합니다. 연결돼 있으면 병합 때 Issue가 닫힙니다. `Refs`만 쓴 PR은 Issue를 In review로 **옮기지 않으므로** 직접 옮깁니다.
+- 리뷰어는 자동으로 지정되지 않습니다. PR 오른쪽 **Reviewers** 옆 ⚙️를 눌러 직접 지정합니다. 다른 담당자의 계약을 쓰는 PR이면 그 담당자를 넣습니다.
+- 나에게 온 리뷰 요청: GitHub 오른쪽 위 **Pull requests → Review requests**, 또는 PR 목록에서 `is:open review-requested:@me`
 
-### 8-5. 리뷰어 지정과 리뷰 요청 확인
-
-- **리뷰어는 자동으로 지정되지 않습니다.** PR 오른쪽 **Reviewers** 옆 ⚙️를 눌러 직접 지정합니다. 다른 역할의 계약을 쓰는 PR이면 그 담당자를 꼭 넣습니다.
-- 나에게 온 리뷰 요청: GitHub 오른쪽 위 **Pull requests → Review requests** 탭, 또는 저장소 PR 목록에서 `is:open review-requested:@me`.
-- 다른 팀원 PR: PR 목록 또는 Project의 **Pull Requests** View.
-
-### 8-6. PR 화면의 탭
+### PR 화면의 탭
 
 | 탭 | 보는 것 |
 | --- | --- |
-| **Conversation** | 본문, 댓글, 리뷰 요약, 아래쪽에 CI 결과와 병합 버튼 |
-| **Commits** | 커밋 목록 |
-| **Checks** | CI(`빌드와 테스트`)와 PR 자동화 실행 로그. 실패하면 여기서 원인 확인 |
-| **Files changed** | 바뀐 코드. 줄별 댓글과 리뷰 제출 |
+| Conversation | 본문, 댓글, 리뷰 요약, 아래쪽에 CI 결과와 병합 버튼 |
+| Commits | 커밋 목록 |
+| Checks | CI와 PR 자동화 실행 로그 |
+| Files changed | 바뀐 코드, 줄별 댓글과 리뷰 제출 |
 
-### 8-7. 리뷰하는 법
+### 리뷰하는 법
 
-1. **Files changed** 탭에서 줄 번호 옆 `+` 버튼을 눌러 줄별 댓글을 씁니다. 여러 줄은 줄 번호를 끌어 선택합니다.
-2. 고칠 코드를 직접 제안하려면 댓글 입력창의 **±(Add a suggestion)** 버튼을 누르면 아래 블록이 생깁니다. 작성자는 **Commit suggestion**으로 바로 반영할 수 있습니다.
-   ````
-   ```suggestion
-   바뀐 코드
-   ```
-   ````
-3. 댓글을 다 쓰면 오른쪽 위 **Submit review**(화면에 따라 **Review changes**)를 누르고 셋 중 하나를 고릅니다.
+1. **Files changed**에서 줄 번호 옆 `+` 버튼을 눌러 줄별 댓글을 씁니다. 여러 줄은 줄 번호를 끌어 선택합니다.
+2. 고칠 코드를 제안하려면 댓글 입력창의 **±(Add a suggestion)** 버튼을 누릅니다. 작성자는 **Commit suggestion**으로 바로 반영할 수 있습니다.
+3. 다 쓰면 오른쪽 위 **Submit review**(또는 **Review changes**)를 누르고 하나를 고릅니다.
 
 | 선택 | 뜻 |
 | --- | --- |
-| Comment | 의견만, 승인도 반대도 아님 |
-| Approve | 병합해도 됨 (작성자 본인 승인은 인정 안 됨) |
+| Comment | 의견만 남김 |
+| Approve | 병합해도 됨 (작성자 본인 승인은 인정되지 않음) |
 | Request changes | 고쳐야 병합 가능 |
 
-PR 전체에 대한 의견은 **Conversation** 탭 맨 아래 댓글 창에 씁니다.
+- 리뷰는 한국어로 씁니다. 코드, 경로, 명령, 오류 메시지는 원문 그대로 둡니다.
+- 리뷰봇(Codex)이 의견을 달 때도 있습니다. 필요한 승인 1명은 팀원이 합니다.
 
-- 리뷰 의견과 요약은 **한국어**로 씁니다. 코드, 파일 경로, 명령, 오류 메시지는 원문 그대로 둡니다 ([AGENTS.md §5](https://github.com/recall-dev-team/recall-learning/blob/main/AGENTS.md#5-pr-작성과-코드-리뷰)).
-- 리뷰봇(Codex)이 PR에 의견을 달 때도 있습니다. 봇의 의견은 참고용이고 필수 승인 1명은 팀원이 합니다.
+### 내 PR에 리뷰가 달리면
 
-### 8-8. 내 PR에 리뷰가 달리면
+1. Conversation 탭에서 리뷰를 읽고 반영 여부를 정합니다.
+2. 수정해서 Push하면 기존 승인이 무효가 되므로 다시 승인을 받습니다.
+3. 대화마다 어떻게 반영했는지 답글을 달고 **Resolve conversation**을 누릅니다. 해결되지 않은 대화가 있으면 병합할 수 없습니다.
+4. 리뷰어 이름 옆 🔄(**Re-request review**)로 다시 요청합니다.
 
-1. Conversation 탭에서 리뷰를 읽습니다. 반영 여부는 작성자가 판단합니다.
-2. 수정해서 Push하면 **기존 승인은 무효화**되므로 다시 승인을 받아야 합니다.
-3. 각 대화에 어떻게 반영했는지 답글을 달고 **Resolve conversation**을 누릅니다. 해결되지 않은 대화가 있으면 병합이 막힙니다.
-4. 리뷰어 이름 옆 🔄(**Re-request review**)로 재검토를 요청합니다.
+### 병합
 
-### 8-9. 병합
-
-- 조건: 작성자 외 1명 승인 + `빌드와 테스트` 통과 + 모든 대화 해결 + 충돌 없음. 최신 `main` 반영 자체는 강제하지 않습니다(공통 변경만 사람이 반영).
-- 병합 버튼은 **Squash and merge** 하나만 있습니다. 커밋 제목은 PR 제목, 본문은 비워 둡니다. 병합 후 작업 브랜치는 자동 삭제됩니다.
-- **병합은 사람이 합니다.** AI는 병합하거나 자동 병합을 설정하지 않습니다.
-- Organization 관리자에게는 병합 버튼 근처에 규칙을 우회해 병합하는 선택지가 보입니다. 긴급한 경우가 아니면 쓰지 않습니다 ([CONVENTIONS.md §4](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#4-병합-정책과-강제-수준)).
+- 승인 1명, CI `빌드와 테스트` 통과, 모든 대화 해결, 충돌 없음이 갖춰지면 **Squash and merge** 버튼이 열립니다. 커밋 제목은 PR 제목 그대로 둡니다.
+- 병합은 사람이 합니다. 병합하면 작업 브랜치가 자동으로 삭제됩니다.
+- Organization 관리자에게 보이는 우회 병합은 긴급할 때만 씁니다.
 
 ---
 
-## 09. GitHub 자동화 및 CI
+## CI 결과 보기
 
-단계별로 무엇이 자동인지는 [02의 표](#단계별로-누가-무엇을-하나요)에 있습니다. 규칙과 설정은 저장소 문서에서 관리합니다.
+PR Conversation 탭 아래 체크 목록에서 `빌드와 테스트` 옆 **Details**를 누릅니다.
 
-| 내용 | 보는 곳 |
-| --- | --- |
-| 병합 조건과 강제되는 규칙 (Ruleset) | [CONVENTIONS.md §4](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#4-병합-정책과-강제-수준) |
-| 라벨 자동 부착 | [CONVENTIONS.md §5](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#5-issue-type과-라벨) |
-| Projects 자동 등록·상태 이동 | [CONVENTIONS.md §6](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#6-github-projects) |
-| CI가 하는 일과 실행 조건 | [DEVELOPMENT_SETUP.md §7](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#7-ci) |
-| `main` CI가 실패했을 때 | [병합 전후 확인](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합-전후-확인) |
-
-### 9-1. 자동이 아니라서 직접 해야 하는 것
-
-- PR **리뷰어 지정** (8-5)
-- PR 카드를 **In review**로 옮기기. 연결된 Issue만 자동으로 옮겨집니다.
-- `Refs`만 쓴 PR의 Issue를 In review로 옮기기 (8-4)
-- CLI로 만든 Issue의 **Issue Type** 지정 (AI로 만들면 AI가 지정)
-- Fork·Bot PR의 라벨과 담당자 지정
-
-### 9-2. CI 결과 보는 법
-
-PR Conversation 탭 아래 체크 목록 → `빌드와 테스트` 옆 **Details**. 실패하면 실패한 단계(빨간 ✕)를 펼쳐 로그를 봅니다. 테스트 실패면 실행 화면 아래 **Artifacts**의 `test-reports`를 받아 `index.html`을 엽니다.
+- 실패하면 빨간 ✕ 단계를 펼쳐 로그를 봅니다.
+- 테스트 실패면 실행 화면 아래 **Artifacts**의 `test-reports`를 받아 `index.html`을 엽니다.
+- 같은 브랜치에 새로 Push하면 이전 실행은 취소(cancelled)됩니다. `main`에 연달아 병합할 때도 앞의 실행이 취소로 보일 수 있습니다.
+- `main`의 CI가 실패하면 다른 PR보다 고치는 것이 먼저입니다([병합](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#병합)).
 
 ---
 
-## 10. AI 개발 도구 사용법
+## AI 도구 사용법
 
-### 10-1. AGENTS.md와 CLAUDE.md
+- Claude Code, Codex 등은 저장소 루트에서 실행합니다. 그래야 `AGENTS.md`(Claude Code는 이를 불러오는 `CLAUDE.md`)를 읽습니다.
+- Claude Code는 `.claude/settings.json`이 커밋과 PR의 AI 공동 작성자 표시를 끕니다. 다른 도구는 직접 확인합니다.
+- 개인 설정은 `CLAUDE.local.md`, `.claude/settings.local.json`에 둡니다. Git이 무시합니다.
 
-| 파일 | 역할 |
-| --- | --- |
-| [AGENTS.md](https://github.com/recall-dev-team/recall-learning/blob/main/AGENTS.md) | 모든 AI 도구 공통 지침의 **정본**: 문서 우선순위, AI가 해도 되는 일과 사람이 판단할 일, PR·테스트·민감정보 규칙 |
-| `CLAUDE.md` | Claude Code용. `@AGENTS.md` 한 줄로 같은 규칙을 불러옴 |
-| `CLAUDE.local.md`, `.claude/settings.local.json` | 개인용, 커밋하지 않음 |
+### AI가 멈추는 곳
 
-### 10-2. 원칙
+AI는 요청받은 작업을 하다가 두 번 멈추고 확인을 받습니다([진행 방식](https://github.com/recall-dev-team/recall-learning/blob/main/AGENTS.md#진행-방식)).
 
-- **요청이 곧 승인**: 구체적으로 요청한 범위 안에서는 AI가 Issue·브랜치·커밋·Push·PR까지 이어서 진행합니다. 매 단계 다시 묻지 않습니다.
-- **명세 기준**: AI는 `docs/`의 정해진 내용을 따르고 [제안]·[미결정]은 임의로 정하지 않습니다. 필요하면 선택지를 보여 주고 사람에게 묻습니다.
-- **사람이 판단**: 범위·정책 변경, API 계약·DB 스키마 변경, 다른 팀원 영역, 권한·비용, **리뷰 승인과 병합**.
-- **책임은 담당 개발자**: AI가 쓴 코드와 PR 설명도 내가 설명할 수 있어야 합니다. 이해하지 못한 부분은 리뷰 요청 전에 AI에게 설명을 요구하세요.
+1. Issue를 만든 뒤: 링크와 Priority 근거를 보고합니다. 범위를 확인하고 "진행해줘"라고 하면 구현을 시작합니다.
+2. 구현한 뒤, 커밋 전: 변경 내용과 테스트 결과를 보고합니다. 확인하고 "커밋하고 PR 만들어줘"라고 하면 이어서 합니다.
 
-AI가 이어서 하는 GitHub 작업: Issue 생성·수정, Type·담당자·Priority·라벨 보완, Status 이동(In progress, In review), 브랜치·커밋·Push, PR 생성과 본문, 리뷰 댓글 작성(요청 시), 리뷰 반영 후 Push와 답글. **하지 않는 것**: 승인, 병합, 자동 병합 설정, `main` Push, 강제 Push, 저장소·Ruleset·Project 설정 변경.
+"PR까지 한 번에 해줘"라고 요청하면 멈추지 않습니다. AI는 PR을 승인하거나 병합하지 않습니다. AI가 쓴 코드와 PR 설명도 내가 설명할 수 있어야 합니다.
 
-### 10-3. 바로 쓰는 프롬프트
+### 바로 쓰는 프롬프트
 
-`#번호`, 이름은 바꿔서 쓰세요.
+`#번호`는 바꿔서 쓰세요.
 
-**1. 오늘 할 일**
+**오늘 할 일**
 ```
 오늘 내가 할 작업을 정리해줘. 나에게 배정된 열린 Issue와 PR, 나에게 온 리뷰 요청, 내 PR의 CI 상태를 Priority 순으로 보여줘.
 ```
 
-**2. 새 Issue**
+**새 Issue**
 ```
 <할 일> Issue를 만들어줘. 담당은 나. 완료 조건: <조건들>. 범위가 애매한 부분만 질문해.
 ```
 
-**3. Issue 기준 개발 착수**
+**착수**
 ```
-이슈 #42 작업을 진행해줘. 명세와 완료 조건을 먼저 확인하고, 구현·테스트 후 PR 생성까지 하고 결과를 보고해줘.
-```
-
-**4. 관련 팀원 작업 확인**
-```
-learning 도메인과 관련된 다른 팀원의 열린 Issue와 PR을 찾아서, 내가 쓰는 계약(StudyAccessReader, OpenRangeReader)에 영향이 있는지 알려줘.
+이슈 #42 작업을 진행해줘. 명세와 완료 조건을 먼저 확인하고, 구현과 테스트가 끝나면 커밋 전에 보고해줘.
 ```
 
-**5. 계약 협의 댓글**
+**관련 작업 확인**
 ```
-이슈 #45에 StudyAccessReader.activeMemberIds의 반환 형식을 묻는 댓글 초안을 써줘. 내가 확인한 뒤 올릴게.
+learning 도메인과 관련된 다른 팀원의 열린 Issue와 PR을 찾아서, 내가 쓰는 계약에 영향이 있는지 알려줘.
 ```
 
-**6. 나에게 온 리뷰 요청**
+**나에게 온 리뷰 요청**
 ```
 나에게 리뷰 요청된 열린 PR 목록과 각 PR의 변경 요약, CI 상태를 보여줘.
 ```
 
-**7. 독립 AI 코드 리뷰**
+**코드 리뷰**
 ```
-PR #50을 리뷰해줘. Issue 완료 조건, API 명세, ARCHITECTURE의 계층·의존 규칙 기준으로 근거(파일·줄)가 있는 문제만 골라줘. 내가 확인한 것만 PR에 줄별 댓글로 남겨줘. 승인은 내가 할게.
-```
-
-**8. 내 PR의 리뷰 의견**
-```
-내 PR #50에 달린 리뷰 의견을 정리해줘. 각 의견마다 반영 필요 여부와 이유를 제안해줘.
+PR #50을 리뷰해줘. Issue 완료 조건, API_SPEC, DOMAIN_RULES, CONVENTIONS의 코드 규칙 기준으로 근거(파일·줄)가 있는 문제만 골라줘. 댓글은 내가 확인한 것만 남겨줘.
 ```
 
-**9. 리뷰 반영**
+**내 PR의 리뷰 의견**
 ```
-PR #50의 리뷰 의견 1, 3번을 반영하고 테스트 후 Push해줘. 각 대화에 어떻게 반영했는지 답글을 달아줘.
-```
-
-**10. 버그 수정**
-```
-<현상>이 발생해. 재현 방법: <절차>. 원인을 찾고 버그 Issue를 만든 뒤, 재현 테스트를 먼저 추가하고 수정해서 PR까지 해줘.
+내 PR #50에 달린 리뷰 의견을 정리하고, 의견마다 반영 여부와 이유를 제안해줘.
 ```
 
-**11. 공식 문서 갱신**
+**리뷰 반영**
+```
+PR #50의 리뷰 의견 1, 3번을 반영하고 테스트한 뒤 Push해줘. 대화마다 어떻게 반영했는지 답글을 달아줘.
+```
+
+**버그 수정**
+```
+<현상>이 발생해. 재현 방법: <절차>. 원인을 찾고 버그 Issue를 만든 뒤, 재현 테스트를 먼저 추가하고 고쳐줘.
+```
+
+**회의 결정을 문서에 반영**
 ```
 회의에서 <결정 내용>으로 정했어. 관련 docs 문서를 찾아 반영하는 Issue와 PR을 만들어줘. 결정 결과만 쓰고 회의 원문은 넣지 마.
 ```
 
-**12. 팀 진행 상황**
+**팀 진행 상황**
 ```
 팀 전체 진행 상황을 정리해줘. Project의 Status별 개수, P0 중 끝나지 않은 것, 리뷰 대기 PR, main CI 상태를 보여줘.
 ```
 
----
-
-## 11. 실제 개발 업무 예시
-
-> **가상 사례**입니다. Issue #42, PR #50 같은 번호는 예시입니다.
-
-B가 [답안 제출 API](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#6-개인-학습-기획서-65-66-67) `POST /api/learning/questions/{questionId}/attempts`(P0)를 구현합니다.
-
-| # | 단계 | 화면 / 위치 | AI 요청 예시 | 자동 처리 | 🙋 확인할 것 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 명세 확인 | `docs/API_SPEC.md §6`, `ERD.md §5` | "답안 제출 API 명세와 관련 제약을 요약해줘" | | 201 응답 필드, 400 `ATTEMPT_IN_PROGRESS`, `first_flag`·`open_flag` 고유 제약 |
-| 2 | Issue 생성 | Claude Code | [6-6](#6-6-ai에게-issue-생성-맡기기)의 프롬프트 | | 범위·완료 조건이 요청과 같은지 |
-| 3 | Type·Priority 등 | Issue #42 오른쪽 사이드바 | | Project 추가, Backlog | Type=Feature, 담당=나, Priority=P0(API 명세 §1 P0), 라벨 없음 |
-| 4 | Projects 확인 | My items / Issues View | | | 카드가 Backlog에 있음 |
-| 5 | 착수 | Claude Code | "이슈 #42 착수해줘" | | Status=In progress |
-| 6 | 브랜치·구현 | 로컬 | (3번 프롬프트로 이어서) | | 브랜치 `feat/42-submit-attempt`, 다른 도메인은 계약으로만 호출, `Clock` 주입 |
-| 7 | 테스트 | 로컬 | "동시 제출 테스트도 넣어줘" | | `./gradlew test` 실제 결과, 동시 제출 시 첫 풀이 1개 |
-| 8 | Commit·Push | | | | 커밋 `feat: 답안 제출 API 추가 (#42)`, AI 공동 작성자 표시 없음 |
-| 9 | PR 생성 | PR #50 | | | `Closes #42`, "고민한 점" 직접 읽고 수정, 체크리스트 직접 체크 |
-| 10 | 라벨·담당자·리뷰어 | PR #50 사이드바 | | 라벨 `backend`·`test`, 담당자=나, Issue #42 → In review | 리뷰어 **직접 지정**(C: meeting이 learning의 통계를 씀), PR 카드 In review |
-| 11 | 팀원 리뷰 | C의 Claude Code → PR #50 Files changed | [10-3](#10-3-바로-쓰는-프롬프트)의 7번 | | 리뷰어(C)가 AI 결과를 확인한 뒤 댓글, Request changes 또는 Approve |
-| 12 | 리뷰 반영 | B의 Claude Code | 10-3의 9번 | 새 Push → 기존 승인 무효화, CI 재실행 | 대화마다 답글, Resolve, Re-request review |
-| 13 | CI 확인 | PR Checks 탭 | | `빌드와 테스트` 성공 | 실패면 로그·test-reports 확인 |
-| 14 | 승인·병합 | PR #50 Conversation | (AI에게 시키지 않음) | 조건 미충족이면 버튼 비활성 | C가 Approve → B가 **Squash and merge** |
-| 15 | 마무리 | Project | | Issue #42 closed, Issue·PR Done, 브랜치 삭제, main CI 실행 | Done 확인, main CI 성공 확인 |
+AI에게 문제를 맡길 때는 하려던 일, 오류 메시지 원문(토큰·비밀번호는 `***`로 가림), 기대한 결과, 관련 Issue·PR 번호, OS와 터미널(Git Bash/PowerShell)을 함께 줍니다.
 
 ---
 
-## 12. 문제 해결 및 주의 사항
+## 문제 해결
 
 | 증상 | 원인 | 해결 |
 | --- | --- | --- |
-| `gh: command not found` | PATH 미반영 | 터미널·IDE·Claude Code 재시작, Git Bash는 `export PATH="$PATH:/c/Program Files/GitHub CLI"` |
-| `gh` 인증 오류, `HTTP 401` | 로그인 만료·다른 계정 | `gh auth status` → `gh auth login` |
-| Project 조회·수정 실패, `INSUFFICIENT_SCOPES` | 토큰에 `project` 없음 | `gh auth refresh -s project` |
-| scope는 있는데 Status 변경 실패 | Project 접근 권한 부족 | 관리자에게 Project **Manage access** 확인 요청 |
-| Issue·PR이 Project에 없음 | 자동 등록이 안 됨 | Project에서 **+ Add item**으로 수동 추가, 관리자에게 알림 |
-| PR 라벨·담당자가 안 붙음 | Fork·Bot PR, 또는 Actions 실패 | Checks의 `PR automation` 로그 확인, 수동 지정 후 팀에 알림 |
-| 리뷰어가 없음 | 자동 지정 없음 | Reviewers에서 직접 지정 |
-| CI 실패 | 컴파일·테스트 실패, Docker 이미지 받기 실패 | Details 로그 → 로컬에서 `./gradlew build` 재현 → 수정 Push |
-| 병합 버튼 비활성 | 승인 없음, CI 실패·진행 중, 대화 미해결, 충돌 | Conversation 아래 체크 목록에서 빨간 항목 확인 |
-| Merge Conflict | 같은 파일을 다른 PR이 먼저 바꿈 | `git merge origin/main` 후 해결 (7-1), 다른 역할 코드는 담당자와 협의 |
-| `docker compose up` 실패 | Docker Desktop 꺼짐, `.env` 값 누락 | Docker 실행, `.env`의 `DB_USERNAME`·`DB_PASSWORD`·`MYSQL_ROOT_PASSWORD` 확인 |
-| 테스트가 Docker 오류로 실패 | Testcontainers가 Docker를 못 찾음 | Docker Desktop 실행 후 재시도 |
-| 앱이 시작하다 꺼지고 로그에 `JWT_SECRET`, `jwt.secret`, `WeakKeyException`이 보임 | `.env`의 `JWT_SECRET`이 없거나 32바이트보다 짧음 | `openssl rand -base64 48` 값을 `.env`에 넣고 다시 실행 (4-1) |
-| 앱 시작 시 `DB_URL` 등 placeholder를 못 찾음 | `.env` 없음, 프로필이 local 아님, 작업 디렉터리 다름 | `.env` 확인, IntelliJ Active profiles=`local`, Working directory=저장소 루트 |
-| `Port 8080 was already in use` | 다른 프로그램 | 4-2 |
-| 다른 역할의 코드를 고쳐야 할 것 같음 | | 고치지 말고 그 담당자의 Issue에 댓글, 또는 새 Issue 제안 |
-| 비밀값·개인정보를 커밋함 | | **즉시 팀에 알리고 그 값을 폐기(교체)**. 커밋 삭제만으로는 부족 (공개 저장소) |
-
-**AI에게 문제를 맡길 때 함께 줄 정보**
-
-- 무엇을 하려다 (명령·화면), 어떤 결과가 나왔는지 (오류 메시지 원문, 토큰·비밀번호는 `***`로 가림)
-- 기대한 결과, 관련 Issue·PR 번호, OS와 도구 (Windows/macOS, Git Bash/PowerShell)
-- 예: `./gradlew test가 "Could not find a valid Docker environment"로 실패해. Windows, Docker Desktop은 켜져 있어. 원인과 해결 방법을 찾아줘.`
+| `gh: command not found` | PATH가 반영되지 않음 | 터미널·IDE 재시작, Git Bash는 `export PATH="$PATH:/c/Program Files/GitHub CLI"` |
+| `gh` 인증 오류, `HTTP 401` | 로그인 만료, 다른 계정 | `gh auth status` → `gh auth login` |
+| Project 조회·수정 실패, `INSUFFICIENT_SCOPES` | 토큰에 `project` 권한 없음 | `gh auth refresh -s project` |
+| 권한은 있는데 Status 변경 실패 | Project 접근 권한 부족 | 관리자에게 **Manage access** 확인 요청 |
+| Issue·PR이 Project에 없음 | 자동 등록이 안 됨 | Project에서 **+ Add item**으로 추가 |
+| PR 라벨·담당자가 안 붙음 | Fork·Bot PR, 또는 Actions 실패 | Checks의 `PR automation` 로그 확인 후 직접 지정 |
+| 앱이 시작하다 꺼지고 `JWT_SECRET`, `WeakKeyException`이 보임 | `.env`의 `JWT_SECRET`이 없거나 32바이트보다 짧음 | `openssl rand -base64 48` 값을 넣고 다시 실행 |
+| 앱이 `DB_URL` 등을 못 찾음 | `.env` 없음, 프로필이 `local`이 아님, 작업 디렉터리가 다름 | `.env` 확인, IntelliJ Active profiles `local`, Working directory는 프로젝트 루트 |
+| `docker compose up` 실패 | Docker Desktop 꺼짐, `.env` 값 누락 | Docker 실행, `.env`의 DB 값 확인 |
+| 테스트가 Docker 오류로 실패 | Testcontainers가 Docker를 못 찾음 | Docker Desktop 실행 후 다시 시도 |
+| Flyway 체크섬 오류 | 로컬 DB에 적용된 마이그레이션이 바뀜 | `docker compose down -v`로 DB를 새로 만듦 |
+| CI 실패 | 컴파일·테스트 실패 | Details 로그 → 로컬에서 `./gradlew build`로 재현 → 고쳐서 Push |
+| 병합 버튼이 비활성 | 승인 없음, CI 실패·진행 중, 대화 미해결, 충돌 | Conversation 아래 체크 목록의 빨간 항목 확인 |
+| 다른 담당자의 코드를 고쳐야 할 것 같음 | | 고치지 말고 그 담당자의 Issue에 댓글을 남기거나 새 Issue 제안 |
+| 비밀값·개인정보를 커밋함 | | 바로 팀에 알리고 그 값을 폐기(교체)합니다. 커밋 삭제만으로는 부족합니다 |
 
 ---
 
-## 13. 팀원 첫날 체크리스트
+## 첫날 체크리스트
 
-**최초 한 번**
+**환경**
 
 - [ ] [recall-dev-team](https://github.com/recall-dev-team) 초대 수락, 저장소와 Project가 열림
-- [ ] `gh auth status`에 `project` scope 있음
-- [ ] `gh project view 1 --owner recall-dev-team` 성공
-- [ ] `gh repo clone recall-dev-team/recall-learning`
+- [ ] `gh auth status`에 `project` 권한이 있고 `gh project view 1 --owner recall-dev-team` 성공
 - [ ] `git config user.email`이 noreply 주소
 - [ ] `java -version` 21, `docker info` 정상
-- [ ] `.env` 작성 (DB 값 3개와 `JWT_SECRET`)
-- [ ] `docker compose up -d --wait` → healthy
-- [ ] `./gradlew bootRun` → `curl -i localhost:8080/`이 401
-- [ ] `./gradlew build` 성공 (`BUILD SUCCESSFUL`)
+- [ ] [README의 로컬 실행](https://github.com/recall-dev-team/recall-learning/blob/main/README.md#로컬-실행)대로 MySQL 실행, `./gradlew bootRun`, `./gradlew build` 성공
 
-**이해했는지**
+**흐름**
 
 - [ ] Project의 My items, Issues, Pull Requests View를 열어 봄
-- [ ] Status 5단계와 Priority P0/P1/P2 기준을 설명할 수 있음
 - [ ] Issue 템플릿 3종의 차이, `Closes`와 `Refs`의 차이를 앎
-- [ ] PR 템플릿에서 내가 직접 확인할 항목("고민한 점", 체크리스트)을 앎
-- [ ] AI에게 Issue 생성, 착수, 리뷰를 요청하는 프롬프트를 써 봄 (실제 Issue는 만들지 않아도 됨)
-- [ ] 내 역할의 패키지, 담당 API([API_SPEC.md §1](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#1-전체-목록)), 소유 테이블([ERD.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ERD.md)), 제공·사용하는 계약([ARCHITECTURE.md §6](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#6-의존-방향과-도메인-간-계약))을 확인함
-- [ ] [DEVELOPMENT_SETUP.md §8.4 역할별 시작점](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#84-역할별-시작점)을 읽음
-
----
-
-## 부록: 아직 정해지지 않은 것
-
-미결정 목록은 아래 저장소 문서에 있습니다. 작업에 필요한 항목이 미결정이면 혼자 정하지 말고 Issue에서 협의합니다.
-
-| 무엇이 미결정인지 | 보는 곳 |
-| --- | --- |
-| API와 서비스 동작 | [API_SPEC.md §10 정할 것](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#10-정할-것) |
-| 명세의 누락·불일치 | [API_SPEC.md §11 확인 사항](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#11-문서-정리-중-발견한-확인-사항) |
-| 버전, 라이브러리, 도구 (**[초기 설정안]** 표시) | [DEVELOPMENT_SETUP.md §2~§3](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#2-결정-상태-요약) |
-
-이미 정해진 것 중 자주 찾는 내용: [Entity 방식](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#5-entity-방식) · [도메인 간 계약](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#6-의존-방향과-도메인-간-계약) · [역할별 담당](https://github.com/recall-dev-team/recall-learning/blob/main/docs/ARCHITECTURE.md#3-역할별-소유-데이터) · [토큰](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md#02-토큰) · [마이그레이션 번호 규칙](https://github.com/recall-dev-team/recall-learning/blob/main/docs/DEVELOPMENT_SETUP.md#65-flyway-마이그레이션)
+- [ ] PR에서 내가 직접 확인할 항목("고민한 점", 체크리스트)을 앎
+- [ ] AI가 Issue 등록 뒤와 커밋 전에 멈춘다는 것을 앎
+- [ ] 내 담당 패키지([README](https://github.com/recall-dev-team/recall-learning/blob/main/README.md#담당)), 담당 API([API_SPEC.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/API_SPEC.md)), 제공·사용하는 계약([CONVENTIONS.md](https://github.com/recall-dev-team/recall-learning/blob/main/docs/CONVENTIONS.md#도메인-간-계약))을 확인함
